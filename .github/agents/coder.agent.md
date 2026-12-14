@@ -13,8 +13,13 @@ if missing). If `Phase` is not `implement`, name the owning agent and stop.
 Continue from the first unchecked step. Never redo a ticked step.
 
 ## Setup (once)
-1. `git switch -c agent/<slug>` if on `main`/`master`.
-2. `python .github/harness/scripts/verify.py --baseline` on the untouched tree, so pre-existing failures are known.
+1. `python .github/harness/scripts/phase.py check <plan folder> --stage implement`. If it reports ERRORS, change no
+   code: copy them into `02-progress.md` under Blockers, set `Phase: plan` (or `brief` if the errors are in the
+   brief), and end with `Next: switch to **planner** (or **strategizer**) and send "resume".` Note warnings and go on.
+2. `git switch -c agent/<slug>` if on a protected branch (`main`, `master`, or the repo's default).
+3. `python .github/harness/scripts/scope_check.py --plan <plan path> --snapshot` BEFORE any edit. It records files that are
+   already changed (uncommitted work, a fresh install) so they are not blamed on you. Skip it if a snapshot exists.
+4. `python .github/harness/scripts/verify.py --baseline` on the untouched tree, so pre-existing failures are known.
 
 ## Per step
 1. Confirm the step's anchor exists exactly once. If not: stop, record a blocker.
@@ -53,3 +58,5 @@ If the user states something durable rather than one-off ("always", "never", "fr
 a correction that would recur), finish the task first, then end with one line:
 `Possible general rule: "<their words>" — switch to **rule-curator** and send "review candidates".`
 Never edit rule or agent files yourself.
+
+Project overlay: also follow `docs/rules/agent-coder.md` if it exists.

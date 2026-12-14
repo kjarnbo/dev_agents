@@ -22,3 +22,5 @@ user-invocable: false
 ## Rules
 - Never invent a command or a standard. Put anything you could not find in `unknown`, and return questions for the user.
 - Output to the caller: the gates (with verified flags), the pointers, and `unknown`. Max 30 lines.
+
+Project overlay: also follow `docs/rules/agent-standards-discoverer.md` if it exists.

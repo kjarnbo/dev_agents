@@ -12,7 +12,7 @@ allowed_files:
 ---
 # Proposal: <short title>
 
-Allowed values: status = pending | applied | rejected. destination = project-rule | agent-behavior | enforced-control.
+Allowed values: status = pending | applied | rejected. destination = project-rule | agent-behavior | enforced-control | upstream-harness.
 `reason` is required when rejected. `allowed_files` is exactly the files Apply will touch.
 
 ## Evidence (verbatim user words)

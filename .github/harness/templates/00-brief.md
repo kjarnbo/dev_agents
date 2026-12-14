@@ -1,13 +1,29 @@
-# Brief: <title>
+---
+status: draft
+revision: 1
+---
+# Brief: [[title]]
+
 ## Goal
-<user's goal, in their words>
+[[the user's goal, in their words]]
+
 ## Requirements
-- <functional / non-functional, each testable>
+- R1: [[a functional or non-functional requirement]]
+
 ## Acceptance criteria
-- [ ] AC1: <checkable by command or observable behaviour>
+- [ ] AC1: [[observable behaviour]] — verify: [[command or observation that proves it]]
+
 ## Non-goals
-- <what is explicitly not required>
-## Assumptions (unconfirmed)
-- <assumption>
+- [[what is explicitly not required]]
+
+## Open questions
+- [ ] Q1: [[question]] (recommended: [[default]])
+
+## Assumptions
+- A1: [[assumption the user has not confirmed]]
+
 ## Standards pointers
-<from standards cache: gates and config file paths>
+[[gates and config file paths from the standards cache]]
+
+## Revision log
+- r1 (YYYY-MM-DD): initial draft

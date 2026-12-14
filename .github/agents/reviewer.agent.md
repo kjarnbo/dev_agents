@@ -27,3 +27,5 @@ You have no edit tool. Run only read-only commands (git diff/log/show, the scrip
 ## Rules
 - Judge against the brief, not your taste. Style that the repo's linters accept is not a finding.
 - No finding without evidence. If you cannot show it, drop it.
+
+Project overlay: also follow `docs/rules/agent-reviewer.md` if it exists.

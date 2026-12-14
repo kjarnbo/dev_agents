@@ -1,18 +1,21 @@
 # dev_agents — map for agents working on this repo
 
-This repo IS a harness for GitHub Copilot in VS Code: three phase agents (strategizer → planner → coder), helpers
-(explorer, standards-discoverer, reviewer), `ask` (read-only Q&A for users) and `rule-curator` (turns durable rules into proposals). This file is a map, not a manual.
+This repo IS a harness for GitHub Copilot in VS Code, installed into other repos with `install.py`. Phase agents:
+strategizer, planner (both iterate with the user until approval), coder, reviewer. Subagents: explorer, critic,
+standards-discoverer. Also `ask` (read-only Q&A) and `rule-curator`. This file is a map, not a manual.
 
 ## Where things live
-- `.github/agents/*.agent.md` — the eight agents (flat folder, one file each)
+- `install.py` — installs/updates the harness in another repo (source-only, never copied). `README.md` explains it
+- `.github/agents/*.agent.md` — the nine agents (flat folder; nothing but `*.agent.md` may live here)
 - `.github/hooks/` — hook config; `rule-signals.json` logs rule-like prompts
 - `.github/harness/proposals/` — rule proposals (pending / applied / rejected)
 - `.github/harness/CONTROLS.md` — every control, why it exists, how it is enforced, when to re-justify it
 - `.github/harness/DECISIONS.md` — dated decisions and the evidence behind them
-- `.github/harness/templates/` — brief, plan, progress, review templates
-- `.github/harness/scripts/` — verify, scope_check, standards_cache, rule_signals, phase, harness_lint (stdlib Python only)
+- `.github/harness/templates/` — brief, plan, progress, review templates (placeholders are `[[like this]]`)
+- `.github/harness/seed/` — files seeded into a target repo once (AGENTS.md); source-only
+- `.github/harness/scripts/` — verify, scope_check, standards_cache, rule_signals, phase, artifact_check, harness_lint (stdlib only)
 - `.github/harness/tests/` — tests for the scripts and the lint
-- `.github/agents/README.md` — human-facing overview and usage
+- `.github/harness/README.md` — user guide; it is installed into target repos, so write it for them
 
 ## Commands (run before finishing any change here)
 - `python .github/harness/scripts/harness_lint.py`
@@ -28,6 +31,11 @@ This repo IS a harness for GitHub Copilot in VS Code: three phase agents (strate
 6. Remove a rule before adding a new one when they overlap.
 7. A user-stated rule goes through `rule-curator`: propose, user approves, then apply. Never edit rules directly.
 8. Agent `description` = what it does. `Use when ...`. `Not for ...`. Max 350 chars, no bare `: ` (quote it).
+9. Everything under `.github/` is either upstream payload (installed into targets, listed in `install.py`) or
+   maintenance (tests, CONTROLS, DECISIONS, seed, proposals, workflows). A new file must be classified; a test fails if not.
+10. Never write project-specific content into payload files. Targets customize via `docs/rules/` overlays.
+11. Scripts must not leave files in a target repo: no `__pycache__` (set `sys.dont_write_bytecode`), no writes outside
+    `.github/cache/`, `docs/exec-plans/`, `.github/harness/proposals/`.
 
 ## Resuming interrupted work
 Work state lives in files, not in chat. Active work is in `docs/exec-plans/active/<date>-<slug>/`;

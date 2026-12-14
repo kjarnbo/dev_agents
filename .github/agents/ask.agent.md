@@ -39,3 +39,5 @@ You change nothing: no edits, no commands. You have no tools that could.
 - If the user states a durable preference while asking ("we always..."), answer first, then end with:
   `Possible general rule: "<their words>" — switch to **rule-curator** and send "review candidates".`
 - Say plainly when the repo does not contain enough to answer.
+
+Project overlay: also follow `docs/rules/agent-ask.md` if it exists.

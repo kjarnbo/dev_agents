@@ -96,3 +96,25 @@ Hooks: format confirmed (`.github/hooks/*.json`, `version: 1`, `userPromptSubmit
 that event, so log-only is correct). Removed the redundant PascalCase event, since event names select the payload format.
 NOT verified: exact `userPromptSubmitted` payload fields (docs.github.com hooks reference not read), and whether hooks
 run for every session target. Test with a disposable session.
+
+## 2026-12-13 — Iteration: draft, critique, present, revise, approve (strategizer and planner)
+Why: user feedback after real use: the strategizer was expected to be right the first time, and approval was
+implicit (it set `Phase: plan` as soon as it wrote the brief). Now `Phase` stays put until an explicit "approve".
+Revisions edit in place, are logged (`r<N>`), and lead with "What changed". `phase.py check` verifies structure and flags a
+plan whose `brief_revision` no longer matches the brief. The planner got the same loop: it has the identical problem.
+Reverses part of the 2026-11-21 decision that removed the strategizer's validator, which had no oracle. The `critic` is
+different: fresh context, read-only, and grounded in the code (conflicts cite `path:symbol`). RISK: Marmelab cites an
+ablation where an added reviewer lowered success by 8%. Measure before trusting; drop the critic if it only adds cost.
+Cost on a free tier: one subagent call per first draft; skipped for one-criterion changes.
+
+## 2026-12-13 — Portability: copy-and-track installer with an ownership model
+Why: the harness is cloned into other repos, which exposed problems. Copied review dates would fail the target's CI;
+the lint would fail on the target's own AGENTS.md; scripts left `__pycache__`; `scope_check` assumed `main` and silently
+fell back to HEAD when the base ref was missing; rule-curator edited upstream-owned files, so updates would conflict;
+there was no update path and nothing stopped a clobber.
+Model: UPSTREAM-owned (agents, scripts, templates, hooks, harness README) tracked by hash in `.installed.json`;
+PROJECT-owned (AGENTS.md, docs/rules/, gates.json, config.json, plans, proposals, cache) never overwritten.
+Overlays (`docs/rules/agent-<name>.md`) replace in-place edits. Rules that need harness changes use `upstream-harness`.
+Not taken: git subtree/submodule (heavier, and hooks/agents must live at fixed paths); user-level agent folders (scripts
+still need to be in each repo); agent plugins (not read; revisit if they can ship scripts and hooks).
+Precaution, unconfirmed: README moved out of `.github/agents/` because VS Code may list stray markdown there as agents.

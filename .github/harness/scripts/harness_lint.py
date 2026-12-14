@@ -13,6 +13,7 @@ import re
 import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True  # never litter a target repo with __pycache__
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fm
 
@@ -20,11 +21,12 @@ MAX_AGENTS_MD_LINES = 100
 MAX_AGENT_BODY_LINES = 90
 MAX_DESC_CHARS = 350  # descriptions are loaded on every request and drive routing
 MAX_PENDING_DAYS = 30
-READ_ONLY = {"explorer", "reviewer", "standards-discoverer", "ask"}
-NO_EXECUTE = {"explorer", "ask"}  # roles that must not run commands at all
+READ_ONLY = {"explorer", "reviewer", "standards-discoverer", "ask", "critic"}
+NO_EXECUTE = {"explorer", "ask", "critic"}  # roles that must not run commands at all
 HELPERS = {
     "explorer",
     "standards-discoverer",
+    "critic",
 }  # the only agents other agents may invoke as subagents
 DELEGATORS = {
     "strategizer",
@@ -34,7 +36,12 @@ DELEGATORS = {
 LOCAL_ONLY_FIELDS = ("handoffs", "agents", "argument-hint", "advancedOptions")
 TOOL_ALIASES = {"execute", "read", "edit", "search", "agent", "web", "todo"}
 PROPOSAL_STATUS = {"pending", "applied", "rejected"}
-PROPOSAL_DEST = {"project-rule", "agent-behavior", "enforced-control"}
+PROPOSAL_DEST = {
+    "project-rule",
+    "agent-behavior",
+    "enforced-control",
+    "upstream-harness",
+}
 PROPOSAL_REQUIRED = (
     "status",
     "created",
@@ -62,11 +69,18 @@ def lint(root, today=None):
     root, today = Path(root), today or datetime.date.today()
     errors, warnings = [], []
     adir = root / ".github" / "agents"
+    # An installed copy has no maintenance files (CONTROLS, DECISIONS) and does not own AGENTS.md.
+    installed = (root / ".github" / "harness" / ".installed.json").exists()
 
     for f in adir.rglob("*.md") if adir.is_dir() else []:
         if f.parent.name != "agents":
             errors.append(
                 f"{f.relative_to(root)}: nested agent file. Move it to .github/agents/ (flat layout)."
+            )
+        elif not f.name.endswith(".agent.md"):
+            errors.append(
+                f"{f.relative_to(root)}: markdown in .github/agents/ that is not an *.agent.md file. "
+                "Precaution: VS Code may list it as an agent. Move docs to .github/harness/."
             )
 
     for f in _agent_files(root):
@@ -84,9 +98,9 @@ def lint(root, today=None):
                 errors.append(
                     f"{rel}: description is {len(desc)} chars (max {MAX_DESC_CHARS}). It is loaded on every request; shorten it."
                 )
-            if not re.search(r"\bUse (when|for)\b", desc, re.IGNORECASE) or not re.search(
-                r"\bNot for\b|\bDo not use for\b", desc, re.IGNORECASE
-            ):
+            if not re.search(
+                r"\bUse (when|for)\b", desc, re.IGNORECASE
+            ) or not re.search(r"\bNot for\b|\bDo not use for\b", desc, re.IGNORECASE):
                 errors.append(
                     f"{rel}: description needs both 'Use when/for ...' and 'Not for ...' so routing between agents is unambiguous."
                 )
@@ -154,17 +168,26 @@ def lint(root, today=None):
             )
 
     am = root / "AGENTS.md"
+    bucket = warnings if installed else errors
     if not am.exists():
-        errors.append(
+        bucket.append(
             "AGENTS.md missing. Create a map of at most 100 lines that links to deeper docs."
         )
     else:
         n = len(am.read_text().splitlines())
         if n > MAX_AGENTS_MD_LINES:
-            errors.append(
+            bucket.append(
                 f"AGENTS.md is {n} lines (max {MAX_AGENTS_MD_LINES}). Keep it a table of contents; move detail into linked files."
             )
 
+    if not installed:
+        _lint_controls(root, today, errors)
+    _lint_proposals(root, today, errors)
+    _lint_hooks(root, errors)
+    return errors, warnings
+
+
+def _lint_controls(root, today, errors):
     cf = root / ".github" / "harness" / "CONTROLS.md"
     if not cf.exists():
         errors.append(
@@ -190,9 +213,6 @@ def lint(root, today=None):
                 errors.append(
                     f"CONTROLS.md control '{cells[0][:40]}' passed its review-by date {cells[3]}. Re-justify it with evidence, or delete it."
                 )
-    _lint_proposals(root, today, errors)
-    _lint_hooks(root, errors)
-    return errors, warnings
 
 
 def _yaml_issues(text, rel):

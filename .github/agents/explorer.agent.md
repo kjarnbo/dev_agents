@@ -23,3 +23,5 @@ Failures are answers too: if you found nothing, say `Unknown: <what you searched
 - Search before reading. Read only what is needed to answer.
 - Do not paste file contents or long excerpts (a 3-line snippet is the limit).
 - Do not suggest implementations; report what exists.
+
+Project overlay: also follow `docs/rules/agent-explorer.md` if it exists.

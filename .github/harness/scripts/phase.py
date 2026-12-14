@@ -7,6 +7,7 @@ docs/exec-plans/active/<slug>/02-progress.md. `Phase` names the NEXT phase to ru
   status                       where is each active plan, and which agent should you pick next?
   set <folder> <phase>         change only the Phase line
   put-review <folder> < text   write <folder>/03-review.md from stdin (the reviewer's only write path)
+  check <folder> [--stage S]   validate brief/plan structure (S: brief|plan|implement; default from Phase)
 Folders must live under docs/exec-plans/. Exit: 0 ok, 1 invalid state, 2 bad arguments.
 """
 
@@ -14,6 +15,10 @@ import argparse
 import re
 import sys
 from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import artifact_check
 
 PHASES = {
     "brief": "strategizer",
@@ -93,12 +98,39 @@ def put_review(root, folder, content):
     return 0
 
 
+STAGE_OF_PHASE = {
+    "brief": "brief",
+    "plan": "plan",
+    "implement": "implement",
+    "review": "implement",
+    "done": "implement",
+}
+
+
+def check(root, folder, stage):
+    d = plan_folder(root, folder)
+    if stage is None:
+        stage = STAGE_OF_PHASE.get(read_phase(d / "02-progress.md"), "implement")
+    errors, warnings = artifact_check.check_folder(d, stage)
+    for w in warnings:
+        print("WARN ", w)
+    for e in errors:
+        print("ERROR", e)
+    print(f"check ({stage}): {len(errors)} error(s), {len(warnings)} warning(s)")
+    return 1 if errors else 0
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("cmd", choices=["status", "set", "put-review"])
+    p.add_argument("cmd", choices=["status", "set", "put-review", "check"])
     p.add_argument("args", nargs="*")
     p.add_argument("--root", default=".")
+    p.add_argument("--stage", choices=["brief", "plan", "implement"])
     a = p.parse_args()
+    if a.cmd == "check":
+        if len(a.args) != 1:
+            raise SystemExit("usage: phase.py check <folder> [--stage S]")
+        return check(a.root, a.args[0], a.stage)
     if a.cmd == "status":
         return status(a.root)
     if a.cmd == "set":

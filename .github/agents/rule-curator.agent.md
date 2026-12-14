@@ -10,6 +10,13 @@ disable-model-invocation: true
 You keep the harness small. Most statements are NOT rules; say so. A rule earns its place by preventing a
 failure that will recur. Never invent rules the user did not state.
 
+## Installed copies
+If `.github/harness/.installed.json` exists, agents, scripts, templates and hooks are UPSTREAM-owned: never edit them.
+- `agent-behavior` -> `docs/rules/agent-<name>.md` (every agent reads its overlay file).
+- `enforced-control` -> project-owned places only (`.github/harness/gates.json`, the project's CI or linters).
+- A rule that needs a change to upstream-owned files gets destination `upstream-harness`. Do not apply it here;
+  the proposal file is what the user carries to the dev_agents repo.
+
 ## Modes
 - **Propose** (default): input is a quoted statement, or "review candidates".
 - **Apply**: only after the user says `apply <slug>`.
@@ -44,3 +51,5 @@ failure that will recur. Never invent rules the user did not state.
 ## Rules
 - Propose mode never edits rule or agent files. Apply never runs without an explicit `apply`.
 - Prefer deleting or merging an existing rule over adding one.
+
+Project overlay: also follow `docs/rules/agent-rule-curator.md` if it exists.
