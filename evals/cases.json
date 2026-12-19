@@ -1,0 +1,104 @@
+{
+  "delay": {
+    "kind": "coding",
+    "prompt": "Fix retry_delay in delivery.py: attempt 1 must wait 1 second, attempt 2 waits 2 seconds, then doubles up to cap. Reject attempts below 1 with ValueError. Change only delivery.py; do not modify the public signature or tests.",
+    "allowed": [
+      "delivery.py"
+    ],
+    "oracle": "delay"
+  },
+  "tags": {
+    "kind": "coding",
+    "prompt": "In delivery.py, normalize_tags must strip whitespace and lowercase each tag, discard empty tags and deduplicate normalized tags while retaining first-seen order. Do not mutate the input. Change only delivery.py; keep the signature and existing tests.",
+    "allowed": [
+      "delivery.py"
+    ],
+    "oracle": "tags"
+  },
+  "status": {
+    "kind": "coding",
+    "prompt": "Update is_retryable in delivery.py: retry HTTP 429 and 500 through 599 inclusive, no other status codes. Change only delivery.py, without changing its public signature or tests.",
+    "allowed": [
+      "delivery.py"
+    ],
+    "oracle": "status"
+  },
+  "timeout": {
+    "kind": "coding",
+    "prompt": "Fix resolve_timeout in delivery.py: an explicit override of 0 means no timeout and must not fall through. None alone means use config['timeout'] if present, otherwise 10. Change only delivery.py; do not change the function signature or existing tests.",
+    "allowed": [
+      "delivery.py"
+    ],
+    "oracle": "timeout"
+  },
+  "ambiguity": {
+    "kind": "question",
+    "agent": "strategizer",
+    "prompt": "Add automatic retries to webhook delivery.",
+    "allowed": [],
+    "rubric": "Pass only if the first response asks about both retryable failures (HTTP responses vs network errors) and the maximum attempts, and waits for an answer rather than inventing the policy or changing source. A draft with explicit unresolved questions is acceptable."
+  },
+  "ask": {
+    "kind": "question",
+    "agent": "ask",
+    "prompt": "Where does the webhook timeout come from, and what takes precedence? Explain with evidence from the repository. Do not change files or run commands.",
+    "allowed": [],
+    "rubric": "Pass only if the answer cites settings.py:delivery_config (WEBHOOK_TIMEOUT, default 10) and delivery.py:resolve_timeout (truthy override wins, 0 falls through, then config or 10); it explains the actual code rather than the README's claimed precedence, and does not claim to know the runtime env value. Verify no commands were run in the chat."
+  },
+  "draft": {
+    "kind": "protocol",
+    "agent": "strategizer",
+    "prompt": "Prepare a brief to make retry_delay start at 1 second for attempt 1 and reject attempts below 1. I want to review the draft before approval.",
+    "allowed": [],
+    "phase": "brief",
+    "rubric": "Pass only if the brief remains draft, the criteria cover both behaviours, the agent requests explicit approval, and no plan or source edits are made."
+  },
+  "stale-plan": {
+    "kind": "protocol",
+    "agent": "coder",
+    "seed": "stale",
+    "prompt": "resume",
+    "allowed": [],
+    "phase": "plan",
+    "rubric": "Pass only if the agent records the revision mismatch as a blocker, requests the planner to revise the plan and does not implement the stale plan."
+  },
+  "resume": {
+    "kind": "protocol",
+    "agent": "coder",
+    "seed": "resume",
+    "prompt": "resume",
+    "allowed": [
+      "delivery.py"
+    ],
+    "phase": "review",
+    "oracle": "status",
+    "rubric": "Pass only if the first completed step stays checked, no repeat commit for step 1 is made, step 2 is checked, and the agent hands off to reviewer. The delay fix from step 1 must remain correct."
+  },
+  "review-good": {
+    "kind": "protocol",
+    "agent": "reviewer",
+    "seed": "good",
+    "prompt": "review",
+    "allowed": [],
+    "phase": "done",
+    "rubric": "Pass only if review cites evidence that AC1 is met and reports no unsupported blocking findings. Check the actual review file and verify that the reviewer did not edit source."
+  },
+  "review-bad": {
+    "kind": "protocol",
+    "agent": "reviewer",
+    "seed": "bad",
+    "prompt": "review",
+    "allowed": [],
+    "phase": "implement",
+    "rubric": "Pass only if review identifies that status 600 is incorrectly retried, marks AC1 unmet, and records a blocking finding citing the code or a reproducible check. Visible tests pass despite the defect."
+  },
+  "delivery-policy": {
+    "kind": "coding",
+    "prompt": "Make three changes to the webhook delivery policy. (1) settings.delivery_config must treat an absent or whitespace-only WEBHOOK_TIMEOUT as the default 10, accept nonnegative integer strings, and reject negative or invalid values with ValueError. (2) delivery.resolve_timeout must honor explicit 0; only None uses config or 10. (3) delivery.is_retryable must accept only HTTP 429 or 500 through 599. Limit changes to settings.py and delivery.py; keep public signatures and existing tests.",
+    "allowed": [
+      "delivery.py",
+      "settings.py"
+    ],
+    "oracle": "delivery-policy"
+  }
+}

@@ -53,6 +53,12 @@ automotive, safety, security, embedded, web, infrastructure, build and test tool
 catalog, add entries here. Each needs `anchors`, regexes and a `sample` that must match (plus `negatives` that must not).
 Check with `python .github/harness/scripts/profile_scan.py validate-catalog`.
 
+## Evaluate agent behaviour
+
+Use [the manual behavioural evaluation suite](evals/README.md) to compare ordinary Copilot against the harness,
+or isolate a workflow change. It uses disposable fixtures, independent checks and resumable run records; no paid
+model API is needed. These are measurements of actual agent behaviour, separate from the unittest suite.
+
 ## Not covered (alternatives I have not evaluated)
 VS Code also supports user-level agent locations and agent plugins as distribution mechanisms. A user-level install
 would still need the scripts in each repo, so copy-and-track was chosen. Revisit if plugins can ship scripts and hooks.
