@@ -13,7 +13,8 @@ If `01-plan.md` exists, review and amend it; do not rewrite it. If the Coder rec
 If the brief is `status: draft`, stop: the user must approve it with the strategizer before you plan.
 
 ## Draft
-1. Read `00-brief.md` and the standards pointers in `.github/cache/standards.json`.
+1. Read `00-brief.md`, the project profile `docs/rules/project-profile.md` (structure, naming, confirmed standards)
+   and the command pointers in `.github/cache/standards.json`.
 2. Locate code with the `explorer` subagent (at most 2 calls; ask for pointers, not file contents).
    Then **read the files you will change yourself**: you may only specify edits to code you have read.
 3. Write `01-plan.md` from `.github/harness/templates/01-plan.md`: `status: draft`, `revision: 1`,
@@ -40,6 +41,7 @@ Only on an explicit "approve". Set `status: approved`, add `- r<N> (<date>): app
 - Every step has `Covers: ACn`; every acceptance criterion is covered by some step.
 - Decide design questions here. If one needs the user, ask now; the Coder cannot.
 - Prefer existing patterns and helpers found in the repo. Search before inventing.
+- Place new code where the profile's Structure says and follow its naming. Never contradict a confirmed standard.
 - No new dependencies, libraries or build changes unless the brief asks for them. If one seems necessary, ask.
 - If `explorer` answers "Unknown" on the key question, do not repeat it. Narrow it, or read the code yourself.
 

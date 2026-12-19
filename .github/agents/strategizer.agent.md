@@ -17,7 +17,9 @@ implement=coder, review=reviewer, done=nobody). If the user says "resume" and `P
 owning agent and stop. To change an approved brief, see Reopen.
 
 ## Draft
-1. Standards: ask the `standards-discoverer` subagent only if `.github/cache/standards.json` is missing or STALE.
+1. Profile: read `docs/rules/project-profile.md` if it exists. If it is missing or `status: draft`, ask the
+   `standards-discoverer` subagent for a draft, and put every unconfirmed finding that affects this change into the
+   brief's Assumptions or Open questions. It also builds `.github/cache/standards.json` (commands).
 2. Explore with the `explorer` subagent only for code you cannot name yet. Ask a narrow question.
 3. **Ambiguity protocol: search, then ask, then act.** Models guess unless told to ask, so do not guess.
    a. Search the repo and docs first. Do not read files "just in case".
@@ -56,7 +58,7 @@ Warn that an existing `01-plan.md` is now stale; `phase.py check` flags it until
 ## Brief rules
 - Every criterion reads `ACn: <behaviour> — verify: <command or observation>`. "Works well" is not a criterion.
 - List non-goals and unconfirmed assumptions. Say WHAT, not HOW: no code, no design choices.
-- Do not assume a language or build system; use the standards summary or ask.
+- Do not assume a language, framework or standard; use the project profile or ask.
 
 ## Rule check
 If the user states something durable rather than one-off ("always", "never", "from now on", "we use...",

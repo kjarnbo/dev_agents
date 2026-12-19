@@ -31,6 +31,8 @@ PAYLOAD = (
     ".github/hooks/*.json",
     ".github/harness/scripts/*.py",
     ".github/harness/templates/*.md",
+    ".github/harness/templates/*.json",
+    ".github/harness/catalog/*.json",
     ".github/harness/README.md",
     ".github/cache/.gitignore",
 )

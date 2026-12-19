@@ -118,3 +118,20 @@ Overlays (`docs/rules/agent-<name>.md`) replace in-place edits. Rules that need 
 Not taken: git subtree/submodule (heavier, and hooks/agents must live at fixed paths); user-level agent folders (scripts
 still need to be in each repo); agent plugins (not read; revisit if they can ship scripts and hooks).
 Precaution, unconfirmed: README moved out of `.github/agents/` because VS Code may list stray markdown there as agents.
+
+## 2026-12-13 — Discovery redesigned: standards-discoverer now builds an evidence-based project profile
+User feedback: the discoverer did not find what kind of project this is (AUTOSAR and its release, MISRA, ISO 26262,
+how code is usually structured). It only found build/test/lint commands, which was too narrow, and it was a hidden
+subagent the user could not run. Both were my design errors.
+Design: a deterministic scanner gathers evidence (languages, layout, naming, most-included files, catalog signals with
+raw version tokens, standard-like references the catalog does not know). The agent investigates, classifies findings as
+confirmed / claimed / inferred / unknown, asks at most 3 questions, and writes `docs/rules/project-profile.md` through a
+validating script. The user confirms. The agent is now runnable by the user AND callable by other agents (draft mode).
+Domain-neutral: knowledge lives in a data catalog (about 60 entries incl. web, infra, medical, rail, avionics) that projects
+extend with `signatures.local.json`; unknown standards surface via a generic ISO/IEC/IEEE/RFC reference detector.
+Anti-hallucination controls are mechanical: cited evidence must exist, versions must appear in the evidence, documents
+alone cannot confirm a finding, and the agent may not map a version token to a release from memory.
+Performance: a regex alternation of anchors cost 5.0s of 6.0s on 600 files; plain substring tests cut the scan 4.5x.
+Limits: keyword/regex based and English-only; a standard with no catalog entry and no ISO/IEC-style number is found only
+if the agent notices it while reading; the validator checks that evidence exists and contains the version, not that the
+agent interpreted it correctly. Hash drift is coarse by design. Profile quality still needs behavioural evals.

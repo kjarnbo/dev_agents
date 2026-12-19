@@ -1,0 +1,1150 @@
+{
+ "version": 1,
+ "signatures": [
+  {
+   "id": "misra-c",
+   "name": "MISRA C",
+   "category": "coding-standard",
+   "anchors": [
+    "misra"
+   ],
+   "files": [
+    "*misra*"
+   ],
+   "content": [
+    "\\bMISRA(?![- ]?C\\+\\+)"
+   ],
+   "versions": [
+    "MISRA[- ]?C:?[- ]?(20\\d\\d)"
+   ],
+   "sample": {
+    "text": "Compliant with MISRA C:2012 Amendment 2",
+    "file": "misra_rules.txt"
+   },
+   "negatives": [
+    "Compliant with MISRA C++ 2008"
+   ]
+  },
+  {
+   "id": "misra-cpp",
+   "name": "MISRA C++",
+   "category": "coding-standard",
+   "anchors": [
+    "misra"
+   ],
+   "files": [],
+   "content": [
+    "\\bMISRA[- ]?C\\+\\+"
+   ],
+   "versions": [
+    "MISRA[- ]?C\\+\\+:?[- ]?(20\\d\\d)"
+   ],
+   "sample": {
+    "text": "Follows MISRA C++:2008"
+   },
+   "negatives": [
+    "MISRA C:2012"
+   ]
+  },
+  {
+   "id": "cert-c-cpp",
+   "name": "SEI CERT C/C++",
+   "category": "coding-standard",
+   "anchors": [
+    "cert"
+   ],
+   "files": [],
+   "content": [
+    "\\bSEI[- ]CERT\\b",
+    "\\bCERT[- ]C(?:\\+\\+)?\\b",
+    "\\bcert-[a-z]{3}\\d{2}-c(?:pp)?\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "Checks: cert-err33-c, cert-dcl50-cpp"
+   },
+   "negatives": [
+    "certificate expired"
+   ]
+  },
+  {
+   "id": "autosar-cpp14",
+   "name": "AUTOSAR C++14 guidelines",
+   "category": "coding-standard",
+   "anchors": [
+    "autosar"
+   ],
+   "files": [],
+   "content": [
+    "AUTOSAR[ _-]?C\\+\\+[ _-]?14"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "AUTOSAR C++14 Coding Guidelines"
+   },
+   "negatives": []
+  },
+  {
+   "id": "barr-c",
+   "name": "Barr Group Embedded C Coding Standard",
+   "category": "coding-standard",
+   "anchors": [
+    "barr"
+   ],
+   "files": [],
+   "content": [
+    "\\bBarr[- ]?C\\b",
+    "\\bBarr Group\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "Barr-C coding standard"
+   },
+   "negatives": []
+  },
+  {
+   "id": "iso-26262",
+   "name": "ISO 26262 (automotive functional safety)",
+   "category": "safety-standard",
+   "anchors": [
+    "26262",
+    "asil"
+   ],
+   "files": [
+    "asil*",
+    "*_asil*",
+    "*-asil*",
+    "*safety_plan*",
+    "*safety-plan*",
+    "*safety_case*",
+    "*fmea*"
+   ],
+   "content": [
+    "\\bISO[ _-]?26262\\b",
+    "\\bASIL[ _-]?[A-D]\\b"
+   ],
+   "versions": [
+    "ISO[ _-]?26262[: -]*(20\\d\\d)",
+    "\\bASIL[ _-]?([A-D])\\b"
+   ],
+   "sample": {
+    "text": "Developed per ISO 26262, ASIL-B"
+   },
+   "negatives": [
+    "Basil the cat"
+   ]
+  },
+  {
+   "id": "iec-61508",
+   "name": "IEC 61508 (functional safety)",
+   "category": "safety-standard",
+   "anchors": [
+    "61508",
+    "sil1",
+    "sil2",
+    "sil3",
+    "sil4",
+    "sil 1",
+    "sil 2",
+    "sil 3",
+    "sil 4",
+    "sil-"
+   ],
+   "files": [],
+   "content": [
+    "\\bIEC[ -]?61508\\b",
+    "\\bSIL[ -]?[1-4]\\b"
+   ],
+   "versions": [
+    "\\bSIL[ -]?([1-4])\\b"
+   ],
+   "sample": {
+    "text": "Target SIL 2 per IEC 61508"
+   },
+   "negatives": [
+    "a silent failure"
+   ]
+  },
+  {
+   "id": "do-178",
+   "name": "DO-178B/C (airborne software)",
+   "category": "safety-standard",
+   "anchors": [
+    "do-178",
+    "do178",
+    "do 178"
+   ],
+   "files": [],
+   "content": [
+    "\\bDO[ -]?178[BC]?\\b"
+   ],
+   "versions": [
+    "DO[ -]?178([BC])\\b",
+    "\\bDAL[ -]?([A-E])\\b"
+   ],
+   "sample": {
+    "text": "DO-178C DAL B objectives"
+   },
+   "negatives": []
+  },
+  {
+   "id": "iec-62304",
+   "name": "IEC 62304 (medical device software)",
+   "category": "safety-standard",
+   "anchors": [
+    "62304"
+   ],
+   "files": [],
+   "content": [
+    "\\bIEC[ -]?62304\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "Class B per IEC 62304"
+   },
+   "negatives": []
+  },
+  {
+   "id": "en-50128",
+   "name": "EN 50128/50657 (railway software)",
+   "category": "safety-standard",
+   "anchors": [
+    "50128",
+    "50657"
+   ],
+   "files": [],
+   "content": [
+    "\\bEN[ -]?50128\\b",
+    "\\bEN[ -]?50657\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "SIL 4 under EN 50128"
+   },
+   "negatives": []
+  },
+  {
+   "id": "iso-21434",
+   "name": "ISO/SAE 21434 and UNECE R155/R156 (vehicle cybersecurity)",
+   "category": "security-standard",
+   "anchors": [
+    "21434",
+    "r155",
+    "r156"
+   ],
+   "files": [],
+   "content": [
+    "\\bISO[ /]?SAE[ ]?21434\\b",
+    "\\bISO[ /]21434\\b",
+    "\\bUNECE[ ]R15[56]\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "Cybersecurity per ISO/SAE 21434"
+   },
+   "negatives": []
+  },
+  {
+   "id": "iec-62443",
+   "name": "IEC 62443 (industrial security)",
+   "category": "security-standard",
+   "anchors": [
+    "62443"
+   ],
+   "files": [],
+   "content": [
+    "\\bIEC[ -]?62443\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "Security level per IEC 62443-4-2"
+   },
+   "negatives": []
+  },
+  {
+   "id": "aspice",
+   "name": "Automotive SPICE",
+   "category": "process-standard",
+   "anchors": [
+    "spice"
+   ],
+   "files": [],
+   "content": [
+    "\\bA-?SPICE\\b",
+    "\\bAutomotive SPICE\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "ASPICE level 2 process"
+   },
+   "negatives": []
+  },
+  {
+   "id": "autosar-classic",
+   "name": "AUTOSAR Classic Platform",
+   "category": "framework",
+   "anchors": [
+    "autosar",
+    "_ar_release"
+   ],
+   "files": [
+    "*.arxml",
+    "rte_*.h",
+    "schm_*.h",
+    "memmap.h",
+    "std_types.h",
+    "compiler_cfg.h",
+    "platform_types.h",
+    "comstack_types.h"
+   ],
+   "content": [
+    "\\bAUTOSAR\\b",
+    "\\w+_AR_RELEASE_(?:MAJOR|MINOR|REVISION)_VERSION"
+   ],
+   "versions": [
+    "autosar\\.org/schema/(r\\d+\\.\\d+)",
+    "(AUTOSAR_[0-9][0-9-]*)\\.xsd",
+    "(\\w+_AR_RELEASE_(?:MAJOR|MINOR|REVISION)_VERSION\\s+\\d+)"
+   ],
+   "sample": {
+    "text": "#define COM_AR_RELEASE_MAJOR_VERSION 4",
+    "file": "Rte_Type.h"
+   },
+   "negatives": []
+  },
+  {
+   "id": "autosar-adaptive",
+   "name": "AUTOSAR Adaptive Platform",
+   "category": "framework",
+   "anchors": [
+    "ara::",
+    "ara/",
+    "autosar adaptive"
+   ],
+   "files": [],
+   "content": [
+    "\\bara::[a-z]+",
+    "#include\\s*[<\\\"]ara/",
+    "AUTOSAR[ _]Adaptive"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "#include <ara/core/result.h>"
+   },
+   "negatives": []
+  },
+  {
+   "id": "ros",
+   "name": "ROS / ROS 2",
+   "category": "framework",
+   "anchors": [
+    "ament",
+    "catkin",
+    "rclcpp",
+    "rclpy",
+    "roscpp"
+   ],
+   "files": [],
+   "content": [
+    "\\b(?:ament_cmake|ament_python|catkin)\\b",
+    "#include\\s*[<\\\"]rclcpp/",
+    "\\bimport rclpy\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "find_package(ament_cmake REQUIRED)"
+   },
+   "negatives": []
+  },
+  {
+   "id": "freertos",
+   "name": "FreeRTOS",
+   "category": "platform",
+   "anchors": [
+    "freertos",
+    "xtaskcreate"
+   ],
+   "files": [
+    "freertosconfig.h"
+   ],
+   "content": [
+    "\\bFreeRTOS\\b",
+    "\\bxTaskCreate\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "#include FreeRTOS.h"
+   },
+   "negatives": []
+  },
+  {
+   "id": "zephyr",
+   "name": "Zephyr RTOS",
+   "category": "platform",
+   "anchors": [
+    "zephyr"
+   ],
+   "files": [
+    "prj.conf",
+    "west.yml"
+   ],
+   "content": [
+    "\\bzephyr\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "find_package(Zephyr)"
+   },
+   "negatives": []
+  },
+  {
+   "id": "linux-kernel",
+   "name": "Linux kernel module/driver",
+   "category": "platform",
+   "anchors": [
+    "linux/"
+   ],
+   "files": [
+    "kconfig"
+   ],
+   "content": [
+    "#include\\s*<linux/(?:module|kernel|init)\\.h>"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "#include <linux/module.h>"
+   },
+   "negatives": []
+  },
+  {
+   "id": "yocto",
+   "name": "Yocto / OpenEmbedded",
+   "category": "platform",
+   "anchors": [],
+   "files": [
+    "*.bb",
+    "*.bbappend",
+    "bblayers.conf"
+   ],
+   "content": [],
+   "versions": [],
+   "sample": {
+    "file": "image.bb"
+   },
+   "negatives": []
+  },
+  {
+   "id": "django",
+   "name": "Django",
+   "category": "framework",
+   "anchors": [
+    "django"
+   ],
+   "files": [
+    "manage.py"
+   ],
+   "content": [
+    "(?m)^\\s*(?:from|import)\\s+django\\b",
+    "(?im)^django[=<>~ ]"
+   ],
+   "versions": [
+    "(?i)\\bdjango[=~<>]=?\\s*([0-9][0-9.]*)"
+   ],
+   "sample": {
+    "text": "Django==4.2.7"
+   },
+   "negatives": []
+  },
+  {
+   "id": "flask",
+   "name": "Flask",
+   "category": "framework",
+   "anchors": [
+    "flask"
+   ],
+   "files": [],
+   "content": [
+    "(?m)^\\s*(?:from|import)\\s+flask\\b",
+    "(?im)^flask[=<>~ ]"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "from flask import Flask"
+   },
+   "negatives": []
+  },
+  {
+   "id": "fastapi",
+   "name": "FastAPI",
+   "category": "framework",
+   "anchors": [
+    "fastapi"
+   ],
+   "files": [],
+   "content": [
+    "(?m)^\\s*(?:from|import)\\s+fastapi\\b",
+    "(?im)^fastapi[=<>~ ]"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "from fastapi import FastAPI"
+   },
+   "negatives": []
+  },
+  {
+   "id": "spring",
+   "name": "Spring / Spring Boot",
+   "category": "framework",
+   "anchors": [
+    "spring-boot",
+    "springframework"
+   ],
+   "files": [],
+   "content": [
+    "spring-boot",
+    "org\\.springframework"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "org.springframework.boot:spring-boot-starter"
+   },
+   "negatives": []
+  },
+  {
+   "id": "react",
+   "name": "React",
+   "category": "framework",
+   "anchors": [
+    "\"react\""
+   ],
+   "files": [],
+   "content": [
+    "\"react\"\\s*:"
+   ],
+   "versions": [
+    "\"react\"\\s*:\\s*\"([^\"]+)\""
+   ],
+   "sample": {
+    "text": "\"react\": \"^18.2.0\""
+   },
+   "negatives": []
+  },
+  {
+   "id": "angular",
+   "name": "Angular",
+   "category": "framework",
+   "anchors": [],
+   "files": [
+    "angular.json"
+   ],
+   "content": [],
+   "versions": [],
+   "sample": {
+    "file": "angular.json"
+   },
+   "negatives": []
+  },
+  {
+   "id": "vue",
+   "name": "Vue",
+   "category": "framework",
+   "anchors": [
+    "\"vue\""
+   ],
+   "files": [],
+   "content": [
+    "\"vue\"\\s*:"
+   ],
+   "versions": [
+    "\"vue\"\\s*:\\s*\"([^\"]+)\""
+   ],
+   "sample": {
+    "text": "\"vue\": \"^3.4.0\""
+   },
+   "negatives": []
+  },
+  {
+   "id": "rails",
+   "name": "Ruby on Rails",
+   "category": "framework",
+   "anchors": [
+    "rails"
+   ],
+   "files": [],
+   "content": [
+    "(?m)^\\s*gem\\s+['\\\"]rails['\\\"]"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "gem 'rails', '~> 7.1'"
+   },
+   "negatives": []
+  },
+  {
+   "id": "aspnet",
+   "name": "ASP.NET Core",
+   "category": "framework",
+   "anchors": [
+    "microsoft.aspnetcore"
+   ],
+   "files": [],
+   "content": [
+    "Microsoft\\.AspNetCore"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "<FrameworkReference Include=\"Microsoft.AspNetCore.App\" />"
+   },
+   "negatives": []
+  },
+  {
+   "id": "terraform",
+   "name": "Terraform",
+   "category": "infrastructure",
+   "anchors": [],
+   "files": [
+    "*.tf"
+   ],
+   "content": [],
+   "versions": [],
+   "sample": {
+    "file": "main.tf"
+   },
+   "negatives": []
+  },
+  {
+   "id": "kubernetes",
+   "name": "Kubernetes manifests",
+   "category": "infrastructure",
+   "anchors": [
+    "kind:"
+   ],
+   "files": [],
+   "content": [
+    "(?m)^kind:\\s*(?:Deployment|StatefulSet|DaemonSet|Service|Ingress)\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "apiVersion: apps/v1\nkind: Deployment"
+   },
+   "negatives": []
+  },
+  {
+   "id": "docker",
+   "name": "Docker",
+   "category": "infrastructure",
+   "anchors": [],
+   "files": [
+    "dockerfile",
+    "docker-compose.yml",
+    "docker-compose.yaml"
+   ],
+   "content": [],
+   "versions": [],
+   "sample": {
+    "file": "Dockerfile"
+   },
+   "negatives": []
+  },
+  {
+   "id": "cmake",
+   "name": "CMake",
+   "category": "build-system",
+   "anchors": [],
+   "files": [
+    "cmakelists.txt",
+    "*.cmake"
+   ],
+   "content": [],
+   "versions": [],
+   "sample": {
+    "file": "CMakeLists.txt"
+   },
+   "negatives": []
+  },
+  {
+   "id": "make",
+   "name": "Make",
+   "category": "build-system",
+   "anchors": [],
+   "files": [
+    "makefile",
+    "gnumakefile"
+   ],
+   "content": [],
+   "versions": [],
+   "sample": {
+    "file": "Makefile"
+   },
+   "negatives": []
+  },
+  {
+   "id": "bazel",
+   "name": "Bazel",
+   "category": "build-system",
+   "anchors": [],
+   "files": [
+    "workspace",
+    "build.bazel",
+    "module.bazel"
+   ],
+   "content": [],
+   "versions": [],
+   "sample": {
+    "file": "MODULE.bazel"
+   },
+   "negatives": []
+  },
+  {
+   "id": "c-cpp-standard",
+   "name": "C/C++ language standard",
+   "category": "language-standard",
+   "anchors": [
+    "-std=",
+    "c_standard",
+    "cxx_standard"
+   ],
+   "files": [],
+   "content": [
+    "-std=(?:gnu|c)(?:\\+\\+)?\\d\\d",
+    "CMAKE_C(?:XX)?_STANDARD\\s+\\d+"
+   ],
+   "versions": [
+    "-std=((?:gnu|c)(?:\\+\\+)?\\d\\d)",
+    "CMAKE_C_STANDARD\\s+(\\d+)",
+    "CMAKE_CXX_STANDARD\\s+(\\d+)"
+   ],
+   "sample": {
+    "text": "set(CMAKE_C_STANDARD 11)\nCFLAGS += -std=c99"
+   },
+   "negatives": []
+  },
+  {
+   "id": "python-version",
+   "name": "Python version",
+   "category": "language-standard",
+   "anchors": [
+    "python"
+   ],
+   "files": [],
+   "content": [
+    "requires-python\\s*=",
+    "python_requires\\s*="
+   ],
+   "versions": [
+    "requires-python\\s*=\\s*[\\\"']([^\\\"']+)",
+    "python_requires\\s*=\\s*[\\\"']([^\\\"']+)"
+   ],
+   "sample": {
+    "text": "requires-python = \">=3.10\""
+   },
+   "negatives": []
+  },
+  {
+   "id": "rust-edition",
+   "name": "Rust edition",
+   "category": "language-standard",
+   "anchors": [
+    "edition"
+   ],
+   "files": [],
+   "content": [
+    "(?m)^edition\\s*=\\s*\"\\d{4}\""
+   ],
+   "versions": [
+    "(?m)^edition\\s*=\\s*\"(\\d{4})\""
+   ],
+   "sample": {
+    "text": "edition = \"2021\""
+   },
+   "negatives": []
+  },
+  {
+   "id": "polyspace",
+   "name": "Polyspace",
+   "category": "analysis-tool",
+   "anchors": [
+    "polyspace"
+   ],
+   "files": [
+    "*.psprj"
+   ],
+   "content": [
+    "\\bPolyspace\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "polyspace-code-prover -sources src"
+   },
+   "negatives": []
+  },
+  {
+   "id": "qac",
+   "name": "Helix QAC / QA-C",
+   "category": "analysis-tool",
+   "anchors": [
+    "qac"
+   ],
+   "files": [],
+   "content": [
+    "\\bHelix[ -]QAC\\b",
+    "\\bQA-?C\\b",
+    "\\bqacli\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "qacli analyze -P ."
+   },
+   "negatives": []
+  },
+  {
+   "id": "coverity",
+   "name": "Coverity",
+   "category": "analysis-tool",
+   "anchors": [
+    "coverity"
+   ],
+   "files": [],
+   "content": [
+    "\\bCoverity\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "Synopsys Coverity scan results"
+   },
+   "negatives": []
+  },
+  {
+   "id": "klocwork",
+   "name": "Klocwork",
+   "category": "analysis-tool",
+   "anchors": [
+    "klocwork"
+   ],
+   "files": [],
+   "content": [
+    "\\bKlocwork\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "Klocwork project"
+   },
+   "negatives": []
+  },
+  {
+   "id": "pclint",
+   "name": "PC-lint / FlexeLint",
+   "category": "analysis-tool",
+   "anchors": [
+    "lint"
+   ],
+   "files": [
+    "*.lnt"
+   ],
+   "content": [
+    "\\bPC-?lint\\b",
+    "\\bFlexeLint\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "file": "std.lnt"
+   },
+   "negatives": []
+  },
+  {
+   "id": "ldra",
+   "name": "LDRA",
+   "category": "analysis-tool",
+   "anchors": [
+    "ldra"
+   ],
+   "files": [],
+   "content": [
+    "\\bLDRA\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "LDRA testbed"
+   },
+   "negatives": []
+  },
+  {
+   "id": "parasoft",
+   "name": "Parasoft",
+   "category": "analysis-tool",
+   "anchors": [
+    "parasoft"
+   ],
+   "files": [],
+   "content": [
+    "\\bParasoft\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "Parasoft C/C++test"
+   },
+   "negatives": []
+  },
+  {
+   "id": "cppcheck",
+   "name": "Cppcheck",
+   "category": "analysis-tool",
+   "anchors": [
+    "cppcheck"
+   ],
+   "files": [],
+   "content": [
+    "\\bcppcheck\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "cppcheck --addon=misra"
+   },
+   "negatives": []
+  },
+  {
+   "id": "clang-tidy",
+   "name": "clang-tidy",
+   "category": "analysis-tool",
+   "anchors": [],
+   "files": [
+    ".clang-tidy"
+   ],
+   "content": [],
+   "versions": [],
+   "sample": {
+    "file": ".clang-tidy"
+   },
+   "negatives": []
+  },
+  {
+   "id": "sonarqube",
+   "name": "SonarQube / SonarCloud",
+   "category": "analysis-tool",
+   "anchors": [],
+   "files": [
+    "sonar-project.properties"
+   ],
+   "content": [],
+   "versions": [],
+   "sample": {
+    "file": "sonar-project.properties"
+   },
+   "negatives": []
+  },
+  {
+   "id": "clang-format",
+   "name": "clang-format",
+   "category": "formatting",
+   "anchors": [],
+   "files": [
+    ".clang-format"
+   ],
+   "content": [],
+   "versions": [],
+   "sample": {
+    "file": ".clang-format"
+   },
+   "negatives": []
+  },
+  {
+   "id": "editorconfig",
+   "name": "EditorConfig",
+   "category": "formatting",
+   "anchors": [],
+   "files": [
+    ".editorconfig"
+   ],
+   "content": [],
+   "versions": [],
+   "sample": {
+    "file": ".editorconfig"
+   },
+   "negatives": []
+  },
+  {
+   "id": "eslint-prettier",
+   "name": "ESLint / Prettier",
+   "category": "formatting",
+   "anchors": [],
+   "files": [
+    ".eslintrc*",
+    "eslint.config.*",
+    ".prettierrc*"
+   ],
+   "content": [],
+   "versions": [],
+   "sample": {
+    "file": ".eslintrc.json"
+   },
+   "negatives": []
+  },
+  {
+   "id": "python-linters",
+   "name": "Black / Ruff / Flake8",
+   "category": "formatting",
+   "anchors": [
+    "[tool.ruff",
+    "[tool.black",
+    "flake8"
+   ],
+   "files": [
+    "ruff.toml",
+    ".flake8"
+   ],
+   "content": [
+    "\\[tool\\.(?:ruff|black)\\]",
+    "\\bflake8\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "[tool.ruff]\nline-length = 88"
+   },
+   "negatives": []
+  },
+  {
+   "id": "gtest",
+   "name": "GoogleTest",
+   "category": "test-framework",
+   "anchors": [
+    "gtest",
+    "googletest"
+   ],
+   "files": [],
+   "content": [
+    "\\bgtest/gtest\\.h\\b",
+    "\\bGoogleTest\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "#include <gtest/gtest.h>"
+   },
+   "negatives": []
+  },
+  {
+   "id": "unity-c",
+   "name": "Unity (C unit tests)",
+   "category": "test-framework",
+   "anchors": [],
+   "files": [
+    "unity.h",
+    "unity_fixture.h"
+   ],
+   "content": [],
+   "versions": [],
+   "sample": {
+    "file": "unity.h"
+   },
+   "negatives": []
+  },
+  {
+   "id": "cpputest",
+   "name": "CppUTest",
+   "category": "test-framework",
+   "anchors": [
+    "cpputest"
+   ],
+   "files": [],
+   "content": [
+    "\\bCppUTest\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "#include CppUTest/TestHarness.h"
+   },
+   "negatives": []
+  },
+  {
+   "id": "pytest",
+   "name": "pytest",
+   "category": "test-framework",
+   "anchors": [
+    "pytest"
+   ],
+   "files": [
+    "pytest.ini",
+    "conftest.py"
+   ],
+   "content": [
+    "\\bpytest\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "file": "conftest.py"
+   },
+   "negatives": []
+  },
+  {
+   "id": "junit",
+   "name": "JUnit",
+   "category": "test-framework",
+   "anchors": [
+    "junit"
+   ],
+   "files": [],
+   "content": [
+    "org\\.junit"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "import org.junit.jupiter.api.Test;"
+   },
+   "negatives": []
+  },
+  {
+   "id": "jest",
+   "name": "Jest",
+   "category": "test-framework",
+   "anchors": [
+    "\"jest\""
+   ],
+   "files": [
+    "jest.config.*"
+   ],
+   "content": [
+    "\"jest\"\\s*:"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "\"jest\": \"^29.0.0\""
+   },
+   "negatives": []
+  },
+  {
+   "id": "vectorcast-tessy",
+   "name": "VectorCAST / Tessy",
+   "category": "test-framework",
+   "anchors": [
+    "vectorcast",
+    "tessy"
+   ],
+   "files": [],
+   "content": [
+    "\\bVectorCAST\\b",
+    "\\bTessy\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "VectorCAST environment"
+   },
+   "negatives": []
+  },
+  {
+   "id": "ceedling",
+   "name": "Ceedling",
+   "category": "test-framework",
+   "anchors": [
+    "ceedling"
+   ],
+   "files": [],
+   "content": [
+    "\\bceedling\\b"
+   ],
+   "versions": [],
+   "sample": {
+    "text": "ceedling test:all"
+   },
+   "negatives": []
+  }
+ ]
+}

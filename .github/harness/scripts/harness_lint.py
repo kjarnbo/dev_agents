@@ -21,11 +21,11 @@ MAX_AGENTS_MD_LINES = 100
 MAX_AGENT_BODY_LINES = 90
 MAX_DESC_CHARS = 350  # descriptions are loaded on every request and drive routing
 MAX_PENDING_DAYS = 30
+MAX_PROFILE_LINES = 150
 READ_ONLY = {"explorer", "reviewer", "standards-discoverer", "ask", "critic"}
 NO_EXECUTE = {"explorer", "ask", "critic"}  # roles that must not run commands at all
 HELPERS = {
     "explorer",
-    "standards-discoverer",
     "critic",
 }  # the only agents other agents may invoke as subagents
 DELEGATORS = {
@@ -33,6 +33,7 @@ DELEGATORS = {
     "planner",
     "ask",
 }  # the only agents that may hold the 'agent' tool
+DUAL = {"standards-discoverer"}  # runnable by the user and callable as a subagent
 LOCAL_ONLY_FIELDS = ("handoffs", "agents", "argument-hint", "advancedOptions")
 TOOL_ALIASES = {"execute", "read", "edit", "search", "agent", "web", "todo"}
 PROPOSAL_STATUS = {"pending", "applied", "rejected"}
@@ -152,6 +153,15 @@ def lint(root, today=None):
                 errors.append(
                     f"{rel}: helper '{name}' must stay invocable as a subagent. Remove 'disable-model-invocation: true'."
                 )
+        elif name in DUAL:
+            if _is_false(uinv):
+                errors.append(
+                    f"{rel}: '{name}' is run directly by users; remove 'user-invocable: false' so it appears in the picker."
+                )
+            if _is_true(dmi):
+                errors.append(
+                    f"{rel}: '{name}' must stay invocable as a subagent. Remove 'disable-model-invocation: true'."
+                )
         elif not _is_true(dmi):
             errors.append(
                 f"{rel}: '{name}' must set 'disable-model-invocation: true' so other agents cannot invoke it as a subagent."
@@ -184,6 +194,8 @@ def lint(root, today=None):
         _lint_controls(root, today, errors)
     _lint_proposals(root, today, errors)
     _lint_hooks(root, errors)
+    _lint_profile(root, errors)
+    _lint_catalog(root, errors)
     return errors, warnings
 
 
@@ -280,6 +292,45 @@ def _lint_proposals(root, today, errors):
             errors.append(
                 f"{rel}: applied rule passed its review-by date {review}. Re-justify it with evidence, or remove it."
             )
+
+
+def _lint_profile(root, errors):
+    f = root / "docs" / "rules" / "project-profile.md"
+    if not f.exists():
+        return
+    meta, _ = fm.parse(f.read_text())
+    rel = f.relative_to(root)
+    if meta.get("status") not in ("draft", "confirmed"):
+        errors.append(
+            f"{rel}: 'status' must be draft or confirmed. Re-run the standards-discoverer."
+        )
+    if not meta.get("scan_hash"):
+        errors.append(
+            f"{rel}: missing 'scan_hash'. Write the profile with profile_scan.py write-profile."
+        )
+    if meta.get("status") == "confirmed" and not meta.get("confirmed"):
+        errors.append(
+            f"{rel}: confirmed but has no 'confirmed' date. Use profile_scan.py confirm."
+        )
+    n = len(f.read_text().splitlines())
+    if n > MAX_PROFILE_LINES:
+        errors.append(
+            f"{rel} is {n} lines (max {MAX_PROFILE_LINES}). Agents read it every run; trim it."
+        )
+
+
+def _lint_catalog(root, errors):
+    """Validate the signature catalog and the project's local extension (regexes, samples, negatives)."""
+    if not (root / ".github" / "harness" / "catalog").is_dir():
+        return
+    import profile_scan
+
+    try:
+        sigs = profile_scan.load_catalog(root)
+    except ValueError as e:
+        errors.append(f"signature catalog is not valid JSON: {e}")
+        return
+    errors.extend(f"catalog: {p}" for p in profile_scan.validate_catalog(sigs))
 
 
 def _lint_hooks(root, errors):

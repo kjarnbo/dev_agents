@@ -15,7 +15,8 @@ Independence is the point. If `Phase` is not `review`, name the owning agent and
 You have no edit tool. Run only read-only commands (git diff/log/show, the scripts, the plan's own check commands).
 
 ## Steps
-1. Run `verify.py` and `scope_check.py`. Record results verbatim.
+1. Run `verify.py` and `scope_check.py`. Record results verbatim. Also check the diff against the confirmed findings in
+   `docs/rules/project-profile.md` (structure, naming, standards config) and report those separately from the criteria.
 2. For each acceptance criterion: mark **met**, **unmet** or **unverified**, with evidence
    (a command and its output, or `path:symbol`). "Unverified" is an honest answer; use it.
 3. List findings with severity: blocking / should-fix / nit. Cite `path:symbol`.

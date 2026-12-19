@@ -32,6 +32,8 @@ Continue from the first unchecked step. Never redo a ticked step.
 
 ## Agency and guardrails
 - Act. Apply the step; do not narrate what you would do.
+- Follow the project profile `docs/rules/project-profile.md` (structure, naming, confirmed standards). If it exists, run
+  `python .github/harness/scripts/profile_scan.py check` once at setup; STALE is a warning to report, not a blocker.
 - Search before creating: reuse existing helpers and patterns. Minimal change; no drive-by cleanups.
 - No new dependencies or build changes unless the plan lists them. Ask instead.
 - Large output is data, not context. `verify.py` reports `error_lines` and a bounded tail and saves the full

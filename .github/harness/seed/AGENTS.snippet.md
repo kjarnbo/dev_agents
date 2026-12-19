@@ -1,3 +1,6 @@
+## Project profile
+- `docs/rules/project-profile.md`: what kind of project this is. Run the `standards-discoverer` agent to create it.
+
 ## Working with the agent harness
 - Workflow: `strategizer` → `planner` → `coder` → `reviewer`. You switch agents; each prints a `Next:` line.
 - `ask` answers questions about the code and changes nothing.

@@ -187,6 +187,39 @@ class RealInstallTests(unittest.TestCase):
             )
         self.assertEqual(list(self.dst.rglob("__pycache__")), [])
 
+    def test_catalog_and_profile_template_are_installed(self):
+        for rel in (
+            ".github/harness/catalog/signatures.json",
+            ".github/harness/templates/05-profile.json",
+            ".github/harness/scripts/profile_scan.py",
+        ):
+            self.assertTrue((self.dst / rel).exists(), rel)
+
+    def test_profile_discovery_works_from_an_installed_copy(self):
+        script = self.dst / ".github/harness/scripts/profile_scan.py"
+        out = {}
+        for cmd in ("validate-catalog", "scan"):
+            r = subprocess.run(
+                [sys.executable, str(script), cmd, "--root", str(self.dst)],
+                check=False,
+                capture_output=True,
+                text=True,
+                cwd=self.dst,
+            )
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            out[cmd] = r.stdout
+        # the harness's own agents, catalog and templates mention MISRA, ISO 26262, ...; none of it may count
+        self.assertIn("(none matched the catalog)", out["scan"])
+
+    def test_project_local_signatures_are_never_touched_by_updates(self):
+        local = self.dst / ".github/harness/signatures.local.json"
+        local.write_text('{"signatures": []}\n')
+        install.sync(REPO, self.dst)
+        self.assertEqual(local.read_text(), '{"signatures": []}\n')
+        rec = json.loads((self.dst / install.RECORD).read_text())["files"]
+        self.assertNotIn(".github/harness/signatures.local.json", rec)
+        local.unlink()
+
     def test_status_after_install_is_clean(self):
         self.assertEqual(set(install.classify(REPO, self.dst).values()), {"up-to-date"})
 

@@ -7,7 +7,7 @@ a machine can check. This file ships with the harness; it is upstream-owned, so 
 strategizer ─▶ planner ─▶ coder ─▶ reviewer     (you switch agents; each prints "Next: ..." when its phase is done)
  draft ⇄ revise  draft ⇄ revise                  strategizer and planner iterate with you until you say "approve"
      │             │
-     └─ explorer, critic, standards-discoverer (subagents, hidden from the picker)
+     └─ explorer, critic (hidden subagents); standards-discoverer (also runnable by you)
 
 docs/exec-plans/active/<date>-<slug>/   00-brief.md → 01-plan.md → 02-progress.md (Phase: ...) → 03-review.md
 ```
@@ -25,7 +25,7 @@ The Local harness is deprecated and removed in Feb 2027; its `handoffs` buttons 
 | `rule-curator` | Decides whether something you said is a durable rule; proposes where it goes | search, read, edit, execute |
 | `critic` | Subagent: independent critique of a brief or plan against the code | search, read |
 | `explorer` | Subagent: read-only scout; returns pointers, not file contents | search, read |
-| `standards-discoverer` | Subagent: finds and VERIFIES build/test/lint commands | search, read, execute |
+| `standards-discoverer` | **You or other agents**: discovers what kind of project this is (frameworks and versions, coding/safety/security standards, structure and naming) from evidence, plus verified build/test/lint commands | search, read, execute |
 
 ## Usage
 1. Pick `strategizer`, describe the request. It drafts a brief, has the `critic` challenge it, and presents it with
@@ -46,6 +46,23 @@ Each agent checks `Phase:` itself: if you pick the wrong one, it names the right
 - `python .github/harness/scripts/phase.py check <plan folder>` validates the artifacts any time (criteria have
   `verify:`, no unfilled `[[placeholders]]`, every criterion is covered by a step, anchors are not line numbers).
 
+## Discover what kind of project this is
+Pick `standards-discoverer` and say "discover this project". It does not assume a domain: a deterministic scan
+(`profile_scan.py`) gathers evidence, then the agent reads it and reports each finding with a status:
+- **confirmed**: config or source evidence it read (a tool config enabling MISRA checks, ARXML files, version macros)
+- **claimed**: only a README or comment says so (an ISO 26262 mention is not proof the code follows it)
+- **inferred** (with its basis) or **unknown** (it looked and found nothing)
+
+It also records how the code is organised: layout, file naming and module prefixes, the most-depended-on files, test
+layout. Versions are copied verbatim from files; it will not map a schema number to a release from memory, and the
+script rejects evidence that does not exist or a version that is not in the cited files. It asks you at most 3 questions
+(for example the target safety level) and iterates until you say **confirm**. The result is `docs/rules/project-profile.md`
+(commit it; every agent reads it). `profile_scan.py check` tells you when the repo has drifted from it.
+Vendored folders are excluded from evidence; the harness's own files, plans and the profile never count.
+Standards the catalog has never heard of still surface as "standard-like references" for the agent to interpret.
+To teach it your domain, add signatures to `.github/harness/signatures.local.json` (same format as
+`.github/harness/catalog/signatures.json`; every entry needs a sample that must match, and `harness_lint.py` checks it).
+
 ## Explore without changing anything
 Pick `ask`: "where does X get its default?", "how does Y work end to end?", "what depends on Z?".
 Answers lead with the result, then a `path:symbol` trace, each claim marked Confirmed, Inferred or Not found.
@@ -63,6 +80,7 @@ You then say `apply <slug>` or `reject <slug> <reason>`.
 Agents, scripts, templates and hooks are **upstream-owned**; local edits make updates conflict. Put your own rules here:
 - Project conventions: `docs/rules/<topic>.md`, indexed from `AGENTS.md`.
 - Behaviour of one agent: `docs/rules/agent-<name>.md` (every agent reads its own overlay file if it exists).
+- Domain signatures for discovery: `.github/harness/signatures.local.json` (extends or overrides the catalog).
 - Build/test commands: `.github/harness/gates.json` (`[{"name":"build","command":"make"}, ...]`, fastest first).
 - Branch names: `.github/harness/config.json` (`{"protected_branches": ["release"], "default_branch": "develop"}`), optional.
 A rule that needs the harness itself to change gets destination `upstream-harness`: carry that proposal to dev_agents.
@@ -79,6 +97,8 @@ It reads `02-progress.md` and continues. Fewer subagent calls also means fewer r
   the base branch is not found.
 - `verify.py`: gates in order, fail fast, pre-existing failures reported separately, bounded output, full logs on disk.
 - `standards_cache.py`: verified commands + pointers, invalidated by content hash.
+- `profile_scan.py`: evidence scan, catalog self-validation, and profile validation (evidence must exist; a version must
+  appear in the cited files; documents alone cannot make a finding `confirmed`).
 - `rule_signals.py`: deterministic rule detection (hook) and candidate bookkeeping.
 - `harness_lint.py`: valid Copilot-harness frontmatter, routing-contract descriptions, valid proposals and hooks.
 

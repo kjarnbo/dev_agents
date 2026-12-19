@@ -1,0 +1,33 @@
+{
+  "summary": "AUTOSAR Classic ECU software in C; MISRA C enforced through clang-tidy; target safety level not evidenced",
+  "findings": [
+    {
+      "name": "AUTOSAR Classic Platform",
+      "category": "framework",
+      "status": "confirmed",
+      "version": "AUTOSAR_00051",
+      "version_note": "Schema number only. Which release it maps to is general knowledge and unverified.",
+      "evidence": ["config/ecuc.arxml:2", "config/generated/rte/Rte_Type.h:3"],
+      "implications": ["Generated files under config/generated/ are produced by tooling; do not hand-edit them."]
+    },
+    {
+      "name": "ISO 26262",
+      "category": "safety-standard",
+      "status": "claimed",
+      "evidence": ["README.md:2"],
+      "implications": []
+    },
+    {
+      "name": "Target ASIL",
+      "category": "safety-standard",
+      "status": "unknown",
+      "implications": []
+    }
+  ],
+  "structure": {
+    "layout": [{"path": "src/bsw/", "role": "basic software modules, one folder per module"}],
+    "naming": ["Files are Module_Part.c/.h in Upper_Snake; the module prefix is the text before the first underscore."],
+    "tests": "test/ holds C tests named test_<module>.c"
+  },
+  "questions": ["Which ASIL does this ECU target?"]
+}

@@ -14,6 +14,10 @@ finds and verifies them for you.
 Project conventions live in `docs/rules/`, one file per topic. Index:
 - (none yet) Add one line here per file in `docs/rules/`.
 
+## Project profile
+`docs/rules/project-profile.md` records what kind of project this is (frameworks, standards, structure, naming).
+Run the `standards-discoverer` agent to create it, review it, and commit it. Every agent reads it.
+
 ## Working with the agent harness
 - Workflow: `strategizer` → `planner` → `coder` → `reviewer`. You switch agents; each prints a `Next:` line.
 - Each of the first two drafts an artifact and iterates with you until you say "approve".

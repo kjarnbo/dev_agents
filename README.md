@@ -46,6 +46,13 @@ python -m unittest discover -s .github/harness/tests -v
 ```
 See [`AGENTS.md`](AGENTS.md) for the map and rules, and `.github/harness/{CONTROLS,DECISIONS}.md` for why things are the way they are.
 
+## Teach it your domain
+Project discovery is driven by a data catalog (`.github/harness/catalog/signatures.json`, about 60 entries across
+automotive, safety, security, embedded, web, infrastructure, build and test tooling). Add your own in
+`.github/harness/signatures.local.json` in the target repo; it is project-owned and survives updates. To grow the shared
+catalog, add entries here. Each needs `anchors`, regexes and a `sample` that must match (plus `negatives` that must not).
+Check with `python .github/harness/scripts/profile_scan.py validate-catalog`.
+
 ## Not covered (alternatives I have not evaluated)
 VS Code also supports user-level agent locations and agent plugins as distribution mechanisms. A user-level install
 would still need the scripts in each repo, so copy-and-track was chosen. Revisit if plugins can ship scripts and hooks.

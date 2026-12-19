@@ -12,8 +12,9 @@ standards-discoverer. Also `ask` (read-only Q&A) and `rule-curator`. This file i
 - `.github/harness/CONTROLS.md` — every control, why it exists, how it is enforced, when to re-justify it
 - `.github/harness/DECISIONS.md` — dated decisions and the evidence behind them
 - `.github/harness/templates/` — brief, plan, progress, review templates (placeholders are `[[like this]]`)
+- `.github/harness/catalog/signatures.json` — data catalog driving project discovery (edit data, not code)
 - `.github/harness/seed/` — files seeded into a target repo once (AGENTS.md); source-only
-- `.github/harness/scripts/` — verify, scope_check, standards_cache, rule_signals, phase, artifact_check, harness_lint (stdlib only)
+- `.github/harness/scripts/` — verify, scope_check, standards_cache, profile_scan, rule_signals, phase, artifact_check, harness_lint (stdlib)
 - `.github/harness/tests/` — tests for the scripts and the lint
 - `.github/harness/README.md` — user guide; it is installed into target repos, so write it for them
 
@@ -34,7 +35,9 @@ standards-discoverer. Also `ask` (read-only Q&A) and `rule-curator`. This file i
 9. Everything under `.github/` is either upstream payload (installed into targets, listed in `install.py`) or
    maintenance (tests, CONTROLS, DECISIONS, seed, proposals, workflows). A new file must be classified; a test fails if not.
 10. Never write project-specific content into payload files. Targets customize via `docs/rules/` overlays.
-11. Scripts must not leave files in a target repo: no `__pycache__` (set `sys.dont_write_bytecode`), no writes outside
+11. Discovery must be evidence-based and domain-neutral: add catalog entries (with samples), never hardcode a domain in
+    agent prose or scripts. A discovery claim without checkable evidence is not allowed.
+12. Scripts must not leave files in a target repo: no `__pycache__` (set `sys.dont_write_bytecode`), no writes outside
     `.github/cache/`, `docs/exec-plans/`, `.github/harness/proposals/`.
 
 ## Resuming interrupted work
