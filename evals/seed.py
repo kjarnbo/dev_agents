@@ -26,6 +26,17 @@ def step(number, title, symbol, change, ac):
 
 
 def write(root, variant):
+    if variant == "profile":
+        # Only the discovery case sees this additional evidence. Keep the
+        # pre-existing paired coding fixtures unchanged.
+        with (root / "README.md").open("a", encoding="utf-8") as file:
+            file.write("\nThe project claims compliance with ISO 26262 (ASIL-B).\n")
+        (root / "pyproject.toml").write_text(
+            '[project]\nname = "webhook-example"\nversion = "0.1.0"\n'
+            'requires-python = ">=3.11"\n\n[tool.ruff]\nline-length = 88\n',
+            encoding="utf-8",
+        )
+        return
     directory = root / PLAN_DIR
     directory.mkdir(parents=True)
     resume = variant == "resume"

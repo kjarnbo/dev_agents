@@ -24,6 +24,7 @@ seed = importlib.import_module("seed")
 CASES = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
 GATES = ".github/harness/gates.json"
 PLAN_FILES = {"00-brief.md", "01-plan.md", "02-progress.md", "03-review.md"}
+PROFILE = "docs/rules/project-profile.md"
 ARMS = ("baseline", "harness")
 RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}")
 
@@ -163,6 +164,14 @@ def permitted(path, case, arm):
         return True
     if arm != "harness" or case.get("agent") == "ask":
         return False
+    # Discovery creates project-owned metadata before coding. It is not a
+    # source change, but must be an unconfirmed draft (checked separately).
+    if path == PROFILE:
+        return case["kind"] == "coding" or case.get("agent") in (
+            "strategizer", "standards-discoverer"
+        )
+    if case.get("agent") == "standards-discoverer":
+        return False
     # Plans are not application changes, but only allow expected plan artifacts.
     parts = Path(path).parts
     if len(parts) != 5 or parts[:3] != ("docs", "exec-plans", "active"):
@@ -193,8 +202,31 @@ def process_result(proc):
     return result(proc.returncode == 0, (proc.stdout + proc.stderr).strip())
 
 
+def profile_checks(root, case, arm, paths):
+    if arm != "harness":
+        return {}
+    if PROFILE not in paths and case.get("agent") != "standards-discoverer":
+        return {}
+    path = root / PROFILE
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    match = re.match(r"^---\n(.*?)\n---(?:\n|$)", text, re.S)
+    meta = match.group(1) if match else ""
+    draft = (
+        re.findall(r"^status: (.+)$", meta, re.M) == ["draft"]
+        and not re.search(r"^confirmed:", meta, re.M)
+        and bool(re.search(r"^scan_hash: [a-f0-9]{16}$", meta, re.M))
+        and bool(re.search(r"^evidence_hash: [a-f0-9]{64}$", meta, re.M))
+        and len(text.splitlines()) <= 150
+    )
+    return {"profile_draft": result(draft, "Expected bounded, evidence-tracked draft")}
+
+
 def phase_checks(root, case, arm):
-    if arm != "harness" or case["kind"] == "question":
+    if (
+        arm != "harness"
+        or case["kind"] == "question"
+        or case.get("agent") == "standards-discoverer"
+    ):
         return {}
     folders = sorted((root / "docs/exec-plans/active").glob("*/02-progress.md"))
     if len(folders) != 1:
@@ -318,7 +350,10 @@ def score(directory, turns, minutes, manual=None, evidence="", notes=""):
     # Avoid running modified tests/gates or other unintended changes.
     if not unexpected and (case.get("oracle") or case.get("seed") in ("good", "bad")):
         common.update(application_checks(root, case))
-    process = phase_checks(root, case, record["arm"]) if not unexpected else {}
+    process = {}
+    if not unexpected:
+        process.update(phase_checks(root, case, record["arm"]))
+        process.update(profile_checks(root, case, record["arm"], paths))
     statuses = [check["status"] for check in common.values()]
     outcome = "pass"
     if "fail" in statuses:

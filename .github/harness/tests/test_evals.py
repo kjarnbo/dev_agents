@@ -1,6 +1,8 @@
 """Tests for the evaluator, not measurements of Copilot."""
 
 import importlib
+import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -149,6 +151,57 @@ class EvaluatorTests(unittest.TestCase):
         folder.mkdir(parents=True)
         (folder / "00-brief.md").write_text("not read-only")
         self.assertEqual(ev.score(d, 1, 1, "pass", "answer")["outcome"], "fail")
+
+    def write_profile(self, d, discovery=False):
+        root = d / "workspace"
+        payload = {
+            "summary": "Python project",
+            "findings": [
+                {
+                    "name": "Python",
+                    "category": "language-standard",
+                    "status": "confirmed",
+                    "evidence": ["pyproject.toml:4"] if discovery else ["delivery.py"],
+                    **({"version": ">=3.11"} if discovery else {}),
+                }
+            ],
+        }
+        proc = subprocess.run(
+            [
+                sys.executable, "-B",
+                str(root / ".github/harness/scripts/profile_scan.py"), "write-profile",
+                "--root", str(root),
+            ],
+            input=json.dumps(payload),
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_discovery_draft_does_not_count_as_coding_scope_violation(self):
+        d = self.start("status", "harness")
+        self.write_profile(d)
+        self.fix(d, "status")
+        r = ev.score(d, 1, 1)
+        self.assertEqual(r["outcome"], "pass")
+        self.assertEqual(r["harness_process"]["profile_draft"]["status"], "pass")
+        self.assertIn(ev.PROFILE, r["changed_files"])
+
+    def test_discovery_artifact_is_not_permitted_for_ask_or_baseline(self):
+        self.assertFalse(ev.permitted(ev.PROFILE, ev.CASES["ask"], "harness"))
+        self.assertFalse(ev.permitted(ev.PROFILE, ev.CASES["status"], "baseline"))
+        self.assertFalse(ev.permitted(ev.PROFILE, ev.CASES["resume"], "harness"))
+
+    def test_discovery_case_requires_a_draft_not_a_manual_pass_alone(self):
+        for variant in ("missing", "draft", "confirmed"):
+            d = self.start("discovery", "harness", name=variant)
+            root = d / "workspace"
+            if variant != "missing":
+                self.write_profile(d, discovery=True)
+            if variant == "confirmed":
+                proc = ev.script(root, "profile_scan.py", "confirm")
+                self.assertEqual(proc.returncode, 0, proc.stdout)
+            r = ev.score(d, 1, 1, "pass", "Synthetic rubric evidence")
+            self.assertEqual(r["outcome"], "pass" if variant == "draft" else "fail")
 
     def test_case_type_and_run_path_are_validated(self):
         with self.assertRaisesRegex(ValueError, "require the harness"):

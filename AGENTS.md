@@ -16,6 +16,7 @@ standards-discoverer. Also `ask` (read-only Q&A) and `rule-curator`. This file i
 - `.github/harness/seed/` — files seeded into a target repo once (AGENTS.md); source-only
 - `.github/harness/scripts/` — verify, scope_check, standards_cache, profile_scan, rule_signals, phase, artifact_check, harness_lint (stdlib)
 - `.github/harness/tests/` — tests for the scripts and the lint
+- `evals/` — source-only behavioural evaluations, fixture grading and run instructions
 - `.github/harness/README.md` — user guide; it is installed into target repos, so write it for them
 
 ## Commands (run before finishing any change here)
@@ -38,7 +39,8 @@ standards-discoverer. Also `ask` (read-only Q&A) and `rule-curator`. This file i
 11. Discovery must be evidence-based and domain-neutral: add catalog entries (with samples), never hardcode a domain in
     agent prose or scripts. A discovery claim without checkable evidence is not allowed.
 12. Scripts must not leave files in a target repo: no `__pycache__` (set `sys.dont_write_bytecode`), no writes outside
-    `.github/cache/`, `docs/exec-plans/`, `.github/harness/proposals/`.
+    `.github/cache/`, `docs/exec-plans/`, `.github/harness/proposals/`, or the discovery profile at
+    `docs/rules/project-profile.md`.
 
 ## Resuming interrupted work
 Work state lives in files, not in chat. Active work is in `docs/exec-plans/active/<date>-<slug>/`;

@@ -15,7 +15,7 @@ You change nothing: no edits, no commands. You have no tools that could.
    **behaviour** (how X works end to end), or **impact** (where X is used, what depends on it).
 2. For questions about standards, frameworks, structure or conventions start from `docs/rules/project-profile.md`; if it is
    missing, say so and suggest the `standards-discoverer`. If `.github/cache/standards.json` exists, its `pointers` list
-   build and config files. Read the files themselves.
+   build and config files. Treat the profile as pointers, not proof; read the files themselves.
 3. Search first, then read only what the answer needs. Follow definitions to their uses.
    - *Configuration*: where the key/flag/macro is defined, its default, every place that overrides it
      (build flags, env vars, CLI, config files, CI), where it is consumed. State the precedence order.

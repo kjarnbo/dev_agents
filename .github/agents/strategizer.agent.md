@@ -17,9 +17,10 @@ implement=coder, review=reviewer, done=nobody). If the user says "resume" and `P
 owning agent and stop. To change an approved brief, see Reopen.
 
 ## Draft
-1. Profile: read `docs/rules/project-profile.md` if it exists. If it is missing or `status: draft`, ask the
-   `standards-discoverer` subagent for a draft, and put every unconfirmed finding that affects this change into the
-   brief's Assumptions or Open questions. It also builds `.github/cache/standards.json` (commands).
+1. Profile: read relevant parts of `docs/rules/project-profile.md` if it exists. Ask the `standards-discoverer`
+   only if the profile is missing, a refresh is requested, or both project gates and the command cache are missing.
+   Reuse a draft as pointers, not rules; put relevant unconfirmed findings in Assumptions or Open questions.
+   Only a relevant `[confirmed]` finding in a user-confirmed profile can establish an obligation.
 2. Explore with the `explorer` subagent only for code you cannot name yet. Ask a narrow question.
 3. **Ambiguity protocol: search, then ask, then act.** Models guess unless told to ask, so do not guess.
    a. Search the repo and docs first. Do not read files "just in case".

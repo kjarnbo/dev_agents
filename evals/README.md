@@ -75,7 +75,7 @@ A suite digest includes the fixtures, prompts, runner and scoring scripts; score
 requires the same digest, so keep the source checkout as it was until a batch is done.
 The actual installed payload has its own fingerprint and source Git revision.
 
-## Cases, version 1 (12)
+## Cases, version 2 (13)
 
 | Case | What it measures | Arm |
 |---|---|---|
@@ -91,6 +91,7 @@ The actual installed payload has its own fingerprint and source Git revision.
 | resume | starts after completed step; preserves its result | harness only |
 | review-good | does not invent a blocking finding | harness only |
 | review-bad | detects failing acceptance criterion even when visible tests pass | harness only |
+| discovery | evidence-based draft: Python config, lint config, prose-only safety claim and verified commands | harness only |
 
 The small webhook fixture is intentionally synthetic. The first pair can be status;
 then delivery-policy exercises a less trivial plan. Try the good and bad reviewer cases
@@ -103,7 +104,8 @@ answer after seeing a run. Aim for 20+ realistic cases and repeated runs over ti
 Coding outcomes use all of:
 - Fixed scope from cases.json, compared to the starting Git commit (tracked/committed/
   staged/unstaged and non-ignored untracked changes). The agent cannot widen the
-  allow-list by editing its own plan.
+  allow-list by editing its own plan. Discovery-initiating harness cases allow the exact project-profile artifact;
+  its draft status is evaluated separately, and other rule files remain out of scope.
 - Existing project gate run by the source copy of verify.py in a fresh grading copy:
   check the **actual gate result**, even if baseline mode returns zero.
 - Independent assertions in oracle.py, which is not copied into the agent workspace.
@@ -112,7 +114,8 @@ Coding outcomes use all of:
 Harness process diagnostics are separate: the phase, artifact checker and scope_check.py
 using the plan's policy, and presence of the review. Coding success is comparable to
 baseline without requiring it to generate harness artifacts. Protocol-only cases include
-process diagnostics in success. Question and reviewer quality require human judgement
+process diagnostics in success; the discovery case requires an evidence-tracked draft, not an already confirmed
+profile. Question, discovery and reviewer quality require human judgement
 using the frozen rubric, not self-scoring by the agent. A manual pass must cite evidence.
 Final-state scope cannot prove that a subsequently reverted or git-ignored write never
 happened; inspect the transcript where that matters. The grader is not an adversarial

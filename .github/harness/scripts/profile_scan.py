@@ -210,6 +210,7 @@ MAX_READ = 256 * 1024
 MAX_TOTAL_BYTES = 64 * 1024 * 1024
 TIME_BUDGET = 25.0
 MAX_SAMPLES = 5
+MAX_SUMMARY_SIGNALS = 20
 CATEGORIES = {
     "coding-standard",
     "safety-standard",
@@ -229,6 +230,7 @@ CATEGORIES = {
 }
 STATUSES = {"confirmed", "claimed", "inferred", "unknown"}
 MAX_FINDINGS, MAX_EVIDENCE, MAX_IMPLIES, MAX_STRUCT = 25, 6, 4, 12
+MAX_PROFILE_LINES = 150
 
 
 # ------------------------------------------------------------------ catalog
@@ -311,8 +313,23 @@ def kind_of(rel):
     return "source" if ext in LANG else "other"
 
 
-def list_files(root):
-    root = Path(root)
+def _repo_file(root, rel):
+    """Only existing regular files reached without symlinks or path traversal."""
+    root = Path(root).resolve()
+    rel = PurePosixPath(rel)
+    if rel.is_absolute() or ".." in rel.parts:
+        return None
+    path = root / rel
+    try:
+        if root in path.parents and path.is_file() and path.resolve() == path:
+            return path
+    except (OSError, RuntimeError):
+        pass
+    return None
+
+
+def _git_paths(root):
+    """Return Git-visible paths, or None outside a working tree."""
     try:
         r = subprocess.run(
             ["git", "ls-files", "-co", "--exclude-standard", "-z"],
@@ -321,15 +338,23 @@ def list_files(root):
             capture_output=True,
             text=True,
         )
-        if r.returncode == 0 and r.stdout:
-            return sorted({x for x in r.stdout.split("\0") if x})
+        if r.returncode == 0:
+            return {x for x in r.stdout.split("\0") if x}
     except OSError:
         pass
+    return None
+
+
+def list_files(root):
+    root = Path(root).resolve()
+    listed = _git_paths(root)
+    if listed is not None:
+        return sorted(x for x in listed if _repo_file(root, x))
     out = []
     for dp, dns, fns in os.walk(root):
         dns[:] = [d for d in dns if d not in IGNORED_DIRS]
         out += [(Path(dp) / f).relative_to(root).as_posix() for f in fns]
-    return sorted(out)
+    return sorted(f for f in out if _repo_file(root, f))
 
 
 def classify(rel):
@@ -720,7 +745,7 @@ def summarize(r):
     out.append(
         "SIGNALS (strong = file or config evidence; weak = only docs/comments mention it):"
     )
-    for s in r["signals"] or []:
+    for s in r["signals"][:MAX_SUMMARY_SIGNALS]:
         ev = ",".join(f"{k}:{v}" for k, v in s["evidence"].items())
         ver = (
             (
@@ -732,6 +757,11 @@ def summarize(r):
         )
         out.append(f"  [{s['strength']}] {s['id']} ({s['category']}) {ev}{ver}")
         out += [f"      {x}" for x in s["samples"][:2]]
+    extra = len(r["signals"]) - MAX_SUMMARY_SIGNALS
+    if extra > 0:
+        out.append(
+            f"  ... {extra} more signals in {CACHE}; inspect relevant entries only."
+        )
     if not r["signals"]:
         out.append("  (none matched the catalog)")
     if r["references"]:
@@ -752,23 +782,66 @@ def _profile_path(root):
     return Path(root) / PROFILE
 
 
-def _evidence_ok(root, ev):
-    """Return (kind, text, error). Evidence is 'path', 'path:line' or 'user: words'."""
+def _evidence_ok(root, ev, include_vendored=False, listed=None):
+    """Return (kind, cited text, error). Evidence is path, path:line or user: words."""
+    if not isinstance(ev, str) or not ev.strip() or "\n" in ev or "\r" in ev:
+        return None, "", "evidence must be a non-empty single-line string"
     if ev.startswith("user:"):
+        if not ev.removeprefix("user:").strip():
+            return None, "", "user evidence has no statement"
         return "user", ev, None
     m = re.fullmatch(r"(.+?)(?::(\d+))?", ev.strip())
-    rel = m.group(1).removeprefix("./") if m else ev
-    f = (Path(root) / rel).resolve()
-    if Path(root).resolve() not in f.parents or not f.is_file():
-        return None, "", f"evidence '{ev}' does not exist in the repo"
-    text = f.read_text(errors="replace")[:1_000_000]
-    if m and m.group(2) and int(m.group(2)) > len(text.splitlines()):
-        return None, "", f"evidence '{ev}': file has fewer than {m.group(2)} lines"
+    rel = m.group(1).removeprefix("./")
+    f = _repo_file(root, rel)
+    if f is None:
+        return None, "", f"evidence '{ev}' does not exist in the repo as a regular file"
+    rel = PurePosixPath(rel).as_posix()
+    cls = classify(rel)
+    if (
+        cls == "ignored"
+        or (cls == "vendored" and not include_vendored)
+        or (listed is not None and rel not in listed)
+    ):
+        return None, "", f"evidence '{ev}' is excluded from discovery"
+    # Bound reads just as the scanner does. A version at a cited line must
+    # actually occur on that line, not merely somewhere else in the file.
+    try:
+        with f.open(encoding="utf-8", errors="replace") as fh:
+            text = fh.read(1_000_000)
+    except OSError as exc:
+        return None, "", f"cannot read evidence '{ev}': {exc}"
+    if m.group(2):
+        line = int(m.group(2))
+        lines = text.splitlines()
+        if line < 1:
+            return None, "", f"evidence '{ev}': line numbers start at 1"
+        if line > len(lines):
+            return None, "", f"evidence '{ev}': file has fewer than {line} lines"
+        text = lines[line - 1]
     return kind_of(rel), text, None
 
 
-def validate_profile(root, p):
+def _evidence_hash(root, evidence, include_vendored=False):
+    """Fingerprint the cited content, not the whole source tree."""
+    values, errors = [], []
+    listed = _git_paths(root)
+    for ev in evidence:
+        kind, text, error = _evidence_ok(root, ev, include_vendored, listed)
+        if error:
+            errors.append(error)
+        else:
+            values.append((ev, kind, hashlib.sha256(text.encode("utf-8")).hexdigest()))
+    digest = hashlib.sha256(
+        json.dumps(sorted(values), ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
+    return digest, errors
+
+
+def validate_profile(root, p, include_vendored=False):
     errs = []
+    if not isinstance(p, dict):
+        return ["profile must be a JSON object"]
+    listed = _git_paths(root)
     if not isinstance(p.get("summary"), str) or not p["summary"].strip():
         errs.append("'summary' (one line) is required")
     findings = p.get("findings")
@@ -779,6 +852,9 @@ def validate_profile(root, p):
             f"too many findings ({len(findings)} > {MAX_FINDINGS}); merge or drop the least useful"
         )
     for i, f in enumerate(findings, 1):
+        if not isinstance(f, dict):
+            errs.append(f"finding {i}: must be an object")
+            continue
         tag = f"finding {i} ({f.get('name', '?')})"
         for k in ("name", "category", "status"):
             if not f.get(k):
@@ -790,6 +866,9 @@ def validate_profile(root, p):
             errs.append(f"{tag}: status must be one of {sorted(STATUSES)}")
             continue
         evs = f.get("evidence") or []
+        if not isinstance(evs, list):
+            errs.append(f"{tag}: evidence must be a list")
+            continue
         if len(evs) > MAX_EVIDENCE:
             errs.append(f"{tag}: at most {MAX_EVIDENCE} evidence entries")
         if len(f.get("implications") or []) > MAX_IMPLIES or any(
@@ -798,7 +877,7 @@ def validate_profile(root, p):
             errs.append(f"{tag}: at most {MAX_IMPLIES} implications of 160 chars")
         kinds, texts = [], []
         for ev in evs:
-            kind, text, err = _evidence_ok(root, ev)
+            kind, text, err = _evidence_ok(root, ev, include_vendored, listed)
             if err:
                 errs.append(f"{tag}: {err}")
             else:
@@ -815,10 +894,13 @@ def validate_profile(root, p):
         if status == "inferred" and not str(f.get("basis", "")).strip():
             errs.append(f"{tag}: 'inferred' needs a 'basis'")
         ver = f.get("version")
+        if ver is not None and not isinstance(ver, str):
+            errs.append(f"{tag}: version must be a verbatim string")
+            continue
         if (
             ver
             and status in ("confirmed", "claimed")
-            and not any(ver.lower() in t.lower() for t in texts)
+            and not any(ver in t for t in texts)
         ):
             errs.append(
                 f"{tag}: version '{ver}' does not appear in the cited evidence. Copy it verbatim, or put a mapping in 'version_note'."
@@ -830,13 +912,15 @@ def validate_profile(root, p):
     return errs
 
 
-def render_profile(p, scan_hash):
+def render_profile(p, scan_hash, evidence_hash, include_vendored):
     today = datetime.date.today().isoformat()
     L = [
         "---",
         "status: draft",
         f"generated: {today}",
         f"scan_hash: {scan_hash}",
+        f"evidence_hash: {evidence_hash}",
+        f"include_vendored: {'true' if include_vendored else 'false'}",
         "---",
         "# Project profile",
         "",
@@ -856,7 +940,7 @@ def render_profile(p, scan_hash):
                 f"  - version note (unverified general knowledge): {f['version_note']}"
             )
         if f.get("evidence"):
-            L.append("  - evidence: " + "; ".join(f["evidence"]))
+            L.extend(f"  - evidence: {ev}" for ev in f["evidence"])
         if f.get("basis"):
             L.append(f"  - basis: {f['basis']}")
         for x in f.get("implications") or []:
@@ -878,21 +962,52 @@ def render_profile(p, scan_hash):
     return "\n".join(L) + "\n"
 
 
-def write_profile(root, p):
-    errs = validate_profile(root, p)
+def _read_scan_cache(root):
+    try:
+        data = json.loads((Path(root) / CACHE).read_text(encoding="utf-8"))
+        if (
+            isinstance(data, dict)
+            and isinstance(data.get("hash"), str)
+            and isinstance(data.get("coverage"), dict)
+            and isinstance(data.get("facts"), dict)
+        ):
+            return data
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
+def write_profile(root, p, include_vendored=False):
+    # The scanner, not an agent-supplied hash, identifies the scan and its mode.
+    cached = Path(root) / CACHE
+    previous = _read_scan_cache(root)
+    include_vendored = include_vendored or previous.get("coverage", {}).get(
+        "include_vendored", False
+    )
+    errs = validate_profile(root, p, include_vendored)
     if errs:
         return None, errs
-    sh = p.get("scan_hash")
-    if not sh:
-        cached = Path(root) / CACHE
-        sh = (
-            json.loads(cached.read_text()).get("hash", "unknown")
-            if cached.exists()
-            else "unknown"
-        )
+    snapshot = previous
+    if (
+        not isinstance(snapshot.get("hash"), str)
+        or snapshot.get("coverage", {}).get("include_vendored") != include_vendored
+    ):
+        snapshot = scan(root, include_vendored)
+    evidence = [ev for f in p["findings"] for ev in f.get("evidence") or []]
+    evidence_hash, errs = _evidence_hash(root, evidence, include_vendored)
+    if errs:
+        return None, errs
+    rendered = render_profile(p, snapshot["hash"], evidence_hash, include_vendored)
+    # Reserve one line for the confirmation date.
+    if len(rendered.splitlines()) >= MAX_PROFILE_LINES:
+        return None, [
+            f"profile exceeds {MAX_PROFILE_LINES - 1} draft lines; trim findings"
+        ]
     dest = _profile_path(root)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(render_profile(p, sh))
+    dest.write_text(rendered, encoding="utf-8")
+    cached.parent.mkdir(parents=True, exist_ok=True)
+    cached.write_text(json.dumps(snapshot, indent=1), encoding="utf-8")
     return dest, []
 
 
@@ -900,7 +1015,12 @@ def confirm(root):
     f = _profile_path(root)
     if not f.exists():
         return False, f"{PROFILE} not found. Run discovery first."
-    text = f.read_text()
+    state, reasons = check(root)
+    if state != "FRESH":
+        return False, "profile must be refreshed before confirmation: " + "; ".join(
+            reasons
+        )
+    text = f.read_text(encoding="utf-8")
     new, n = re.subn(
         r"^status:\s*\w+", "status: confirmed", text, count=1, flags=re.MULTILINE
     )
@@ -920,7 +1040,9 @@ def confirm(root):
             f"status: confirmed\nconfirmed: {datetime.date.today().isoformat()}",
             1,
         )
-    f.write_text(new)
+    if len(new.splitlines()) > MAX_PROFILE_LINES:
+        return False, f"profile exceeds {MAX_PROFILE_LINES} lines"
+    f.write_text(new, encoding="utf-8")
     return True, "confirmed"
 
 
@@ -928,14 +1050,21 @@ def check(root):
     f = _profile_path(root)
     if not f.exists():
         return "MISSING", [f"no {PROFILE}; run the standards-discoverer"]
-    meta, _ = fm.parse(f.read_text())
-    fresh = scan(root)
+    meta, body = fm.parse(f.read_text(encoding="utf-8"))
+    include_vendored = meta.get("include_vendored") == "true"
+    evidence = re.findall(r"^  - evidence: (.+)$", body, re.MULTILINE)
+    evidence_hash, reasons = _evidence_hash(root, evidence, include_vendored)
+    if not meta.get("evidence_hash"):
+        reasons.append("profile predates evidence tracking; refresh it once")
+    elif meta["evidence_hash"] != evidence_hash:
+        reasons.append("cited evidence changed; refresh the affected findings")
+    fresh = scan(root, include_vendored)
     if meta.get("scan_hash") == fresh["hash"]:
-        return "FRESH", []
-    reasons = [f"scan hash changed ({meta.get('scan_hash')} -> {fresh['hash']})"]
+        return ("STALE", reasons) if reasons else ("FRESH", [])
+    reasons.append(f"scan hash changed ({meta.get('scan_hash')} -> {fresh['hash']})")
     cached = Path(root) / CACHE
     if cached.exists():
-        old = json.loads(cached.read_text()).get("facts", {})
+        old = _read_scan_cache(root).get("facts", {})
         for key in ("signals", "versions", "languages", "top", "hubs", "refs"):
             a, b = {json.dumps(x) for x in old.get(key, [])}, {
                 json.dumps(x) for x in fresh["facts"][key]
@@ -980,7 +1109,7 @@ def main():
     except ValueError as e:
         print(f"ERROR invalid JSON: {e}")
         return 2
-    dest, errs = write_profile(root, payload)
+    dest, errs = write_profile(root, payload, a.include_vendored)
     for e in errs:
         print("ERROR", e)
     if errs:

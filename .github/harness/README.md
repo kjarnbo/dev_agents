@@ -1,6 +1,6 @@
 # Agent workflow for GitHub Copilot (VS Code)
 
-Three phase agents you drive, helpers they call, a read-only `ask`, a `rule-curator`, and scripts for everything
+Four phase agents you drive, helpers they call, a read-only `ask`, a `rule-curator`, and scripts for everything
 a machine can check. This file ships with the harness; it is upstream-owned, so do not edit it in your repo.
 
 ```
@@ -57,8 +57,13 @@ It also records how the code is organised: layout, file naming and module prefix
 layout. Versions are copied verbatim from files; it will not map a schema number to a release from memory, and the
 script rejects evidence that does not exist or a version that is not in the cited files. It asks you at most 3 questions
 (for example the target safety level) and iterates until you say **confirm**. The result is `docs/rules/project-profile.md`
-(commit it; every agent reads it). `profile_scan.py check` tells you when the repo has drifted from it.
-Vendored folders are excluded from evidence; the harness's own files, plans and the profile never count.
+(commit it; agents consult relevant parts). `profile_scan.py check` tells you when the repo has drifted from it.
+Vendored folders are excluded by default; opt in during discovery if needed. The stored scan mode is reused by
+freshness checks. The harness's own files, plans and the profile never count as evidence. The profile remains a draft
+until you confirm it; draft, claimed, inferred and unknown findings are pointers/questions, not binding obligations.
+Freshness checks also fingerprint the actual cited evidence; an existing profile without evidence tracking must be
+refreshed once after updating. A changed citation is a warning to revisit it, not evidence that the whole project changed.
+If the signal summary is truncated, the full scan is saved in `.github/cache/profile-scan.json`; inspect relevant entries.
 Standards the catalog has never heard of still surface as "standard-like references" for the agent to interpret.
 To teach it your domain, add signatures to `.github/harness/signatures.local.json` (same format as
 `.github/harness/catalog/signatures.json`; every entry needs a sample that must match, and `harness_lint.py` checks it).
@@ -89,20 +94,22 @@ A rule that needs the harness itself to change gets destination `upstream-harnes
 State is in files. Run `phase.py status`, start a new chat, select the agent it names, say **"resume"**.
 It reads `02-progress.md` and continues. Fewer subagent calls also means fewer requests per run.
 
-## What is enforced by machine
+## Deterministic checks and tool restrictions
 - Tool lists per agent: helpers cannot edit; only strategizer, planner and ask hold the `agent` tool.
 - Only `explorer`, `critic` and `standards-discoverer` can be invoked as subagents (`disable-model-invocation`).
-- `phase.py`: the `Phase:` state machine, artifact checks, and the reviewer's only write path (`03-review.md`).
-- `scope_check.py`: only files in the plan's `allowed_files` may change; no work on a protected branch; fails loudly if
+- `phase.py`: the `Phase:` state machine, artifact checks, and the intended reviewer write path (`03-review.md`).
+- `scope_check.py`: detects changes outside the plan's `allowed_files` and work on a protected branch; fails loudly if
   the base branch is not found.
 - `verify.py`: gates in order, fail fast, pre-existing failures reported separately, bounded output, full logs on disk.
 - `standards_cache.py`: verified commands + pointers, invalidated by content hash.
-- `profile_scan.py`: evidence scan, catalog self-validation, and profile validation (evidence must exist; a version must
-  appear in the cited files; documents alone cannot make a finding `confirmed`).
+- `profile_scan.py`: evidence scan, catalog self-validation, and profile validation (evidence must be within scope; a version must
+  appear verbatim in its citation; documents alone cannot make a finding `confirmed`).
 - `rule_signals.py`: deterministic rule detection (hook) and candidate bookkeeping.
 - `harness_lint.py`: valid Copilot-harness frontmatter, routing-contract descriptions, valid proposals and hooks.
 
-Advisory only (prose, may be ignored): coder repair limit, reviewer independence, brief and plan quality, the rule flag.
+Scripts check state when invoked, not before every tool call. A role with `execute` can still write through shell
+commands; the tool lists do not constitute an OS sandbox. The user's explicit approval/confirmation, reviewer
+independence and write path, repair limit, brief and plan quality and rule flag are partly or wholly advisory.
 
 ## Updating
 Run `python install.py update <this repo>` from a dev_agents checkout. Untouched files update; files you edited are kept

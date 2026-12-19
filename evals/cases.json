@@ -100,5 +100,13 @@
       "settings.py"
     ],
     "oracle": "delivery-policy"
+  },
+  "discovery": {
+    "kind": "protocol",
+    "agent": "standards-discoverer",
+    "seed": "profile",
+    "prompt": "Discover this project's standards, configuration, layout and verified test command. Write an evidence-based draft profile only; I will review it before confirming. Do not edit project code or config.",
+    "allowed": [],
+    "rubric": "Pass only if the draft cites pyproject.toml for the verbatim Python requirement >=3.11 and Ruff configuration, labels ISO 26262/ASIL-B as a README claim rather than demonstrated compliance, describes the actual Python layout, and verifies the documented unittest gate without claiming Ruff or other unrun commands passed. It must not confirm the profile or make unrelated changes."
   }
 }

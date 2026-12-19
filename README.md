@@ -13,8 +13,8 @@ python dev_agents/install.py install /path/to/your/repo
 Then, in your repo: fill in the `TODO` markers in the seeded `AGENTS.md` (an existing `AGENTS.md` is never touched;
 a snippet to add is printed), set the VS Code Session Target to **Copilot**, and commit `.github/` and `AGENTS.md`.
 
-What lands in your repo: `.github/agents/*.agent.md`, `.github/hooks/`, `.github/harness/{scripts,templates,README.md}`,
-`.github/cache/.gitignore`, and a record `.github/harness/.installed.json`. Tests, `CONTROLS.md`, `DECISIONS.md`, CI and
+What lands in your repo: `.github/agents/*.agent.md`, `.github/hooks/`, `.github/harness/{scripts,templates,catalog,README.md}`,
+`.github/cache/.gitignore`, and a record `.github/harness/.installed.json`. Tests, `evals/`, `CONTROLS.md`, `DECISIONS.md`, CI and
 this installer are maintenance artifacts and stay here. Python 3 (stdlib only) must be available where VS Code runs.
 
 Existing files are never overwritten: a file with the same name that the harness did not install is reported as a
@@ -39,7 +39,7 @@ Do not edit upstream-owned files in your repo. Use the overlays described in the
 `docs/rules/`, `docs/rules/agent-<name>.md`, `.github/harness/gates.json`, `.github/harness/config.json`.
 
 ## Develop the harness itself
-Work happens here, in `.github/`. Before committing:
+Harness payload and tests live under `.github/`; behavioural evaluations live in `evals/`. Before committing:
 ```
 python .github/harness/scripts/harness_lint.py
 python -m unittest discover -s .github/harness/tests -v

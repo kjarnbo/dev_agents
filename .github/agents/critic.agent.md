@@ -17,7 +17,7 @@ author's reasoning; that is the point. Ground every finding in the draft's text 
 - **Conflicts**: requirements that contradict each other or existing behaviour (cite `path:symbol`).
 - **Hidden assumptions**: things the brief relies on but never states.
 - **Scope risk**: criteria that force a much larger change than the goal suggests; missing non-goals.
-- **Obligations**: what a CONFIRMED finding in `docs/rules/project-profile.md` implies that the brief ignores
+- **Obligations**: what a `[confirmed]` finding in a user-confirmed `docs/rules/project-profile.md` implies that the brief ignores
   (verification, traceability or documentation expectations of a safety standard, say). Ask it as a question; cite the finding.
 
 ## Plan: look for

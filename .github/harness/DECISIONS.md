@@ -135,3 +135,24 @@ Performance: a regex alternation of anchors cost 5.0s of 6.0s on 600 files; plai
 Limits: keyword/regex based and English-only; a standard with no catalog entry and no ISO/IEC-style number is found only
 if the agent notices it while reading; the validator checks that evidence exists and contains the version, not that the
 agent interpreted it correctly. Hash drift is coarse by design. Profile quality still needs behavioural evals.
+
+## 2026-12-19 — Merge review: align discovery, verification and evaluations
+Both feature branches were integrated locally. The evaluator incorrectly failed a correct coding result when the
+strategizer's discovery subagent created a legitimate draft profile. It now distinguishes that artifact from
+application scope, checks its draft state separately, and adds a discovery-only case with a claimed vs configured
+standard distinction. No change to tool access or the number of agents.
+Reproduced profile defects: harness catalog accepted as evidence, a deleted citation staying FRESH when the coarse
+facts did not change, and an opt-in vendored scan immediately becoming STALE. Evidence validation now applies the
+scan's file policy, verifies the exact cited line/version, and fingerprints the cited material. The scan excludes
+missing tracked files and symlinks; empty successful Git listings no longer fall back to a walk of ignored files.
+A 90-entry local catalog produced 185 summary lines despite the bounded-output promise; show at most 20 signals and
+keep the complete cache. Recover malformed scan-cache JSON by rescanning; reuse valid scan metadata on write.
+The writer rejects oversized drafts before overwriting, and confirmation refuses stale evidence. Existing profiles
+need a one-time refresh to gain evidence tracking; edits to cited material can intentionally trigger refresh even
+when unrelated scan facts stay stable. This is not a proof of semantic correctness or actual standards compliance.
+The discoverer had an early FRESH exit before refreshing commands and asked questions before saving state; reorder
+those steps. Reuse an existing draft instead of rediscovering it per task, and treat only confirmed findings in a
+user-confirmed profile as obligations. Corrected the control register's stale subagent list and clarified that checked-after-action scope and advisory
+reviewer shell restrictions are not permission enforcement. Prompt behaviour still needs real Copilot trials.
+Defer adding skills, model
+pins or more agents until those trials establish a need.

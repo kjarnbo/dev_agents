@@ -289,6 +289,48 @@ class ScanOtherDomainsAndFalsePositiveTests(unittest.TestCase):
         self.assertEqual(sig(r, "misra-c")["strength"], "strong")
         self.assertEqual(sig(r, "misra-c")["evidence"], {"config": 1})
 
+    def test_deleted_tracked_artifact_is_not_a_signal(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            subprocess.run(["git", "init"], cwd=d, check=True, capture_output=True)
+            write(d, "Dockerfile", "FROM scratch\n")
+            subprocess.run(
+                ["git", "add", "Dockerfile"], cwd=d, check=True, capture_output=True
+            )
+            self.assertIsNotNone(sig(ps.scan(d), "docker"))
+            (d / "Dockerfile").unlink()
+            self.assertIsNone(sig(ps.scan(d), "docker"))
+
+    def test_empty_git_listing_does_not_walk_ignored_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            subprocess.run(["git", "init"], cwd=d, check=True, capture_output=True)
+            write(d, ".git/info/exclude", "*.md\n")
+            write(d, "README.md", "MISRA C:2012\n")
+            self.assertEqual(ps.list_files(d), [])
+            self.assertEqual(ps.scan(d)["signals"], [])
+
+    def test_symlink_cannot_import_outside_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            d = base / "repo"
+            d.mkdir()
+            outside = base / "external.txt"
+            outside.write_text("Django==4.2.7\n")
+            path = d / "requirements.txt"
+            try:
+                path.symlink_to(outside)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlinks are unavailable")
+            self.assertEqual(ps.scan(d)["signals"], [])
+            payload = variant(evidence=["requirements.txt"], version=None)
+            payload["findings"] = payload["findings"][:1]
+            self.assertTrue(ps.validate_profile(d, payload))
+            path.unlink()
+            path.write_text(outside.read_text())
+            self.assertIsNotNone(sig(ps.scan(d), "django"))
+            self.assertEqual(ps.validate_profile(d, payload), [])
+
     def test_binary_files_are_not_read(self):
         d = Path(tempfile.mkdtemp())
         (d / "blob.json").write_bytes(b"\x00\x01MISRA C:2012\x00")
@@ -312,6 +354,29 @@ class ScanOtherDomainsAndFalsePositiveTests(unittest.TestCase):
         self.assertTrue(r["coverage"]["truncated"])
         self.assertEqual(r["coverage"]["files_scanned"], 2)
         self.assertIn("TRUNCATED", ps.summarize(r))
+
+    def test_large_local_catalog_summary_is_bounded_and_full_scan_retained(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            write(d, "README.md", "ACME-SAFE\n")
+            entries = [
+                {
+                    "id": f"local-{i}",
+                    "name": f"Local {i}",
+                    "category": "other",
+                    "anchors": ["acme-safe"],
+                    "content": ["ACME-SAFE"],
+                    "sample": {"text": "ACME-SAFE"},
+                }
+                for i in range(90)
+            ]
+            write(d, ps.LOCAL_CATALOG, json.dumps({"signatures": entries}))
+            r = ps.scan(d)
+            self.assertEqual(len(r["signals"]), 90)
+            out = ps.summarize(r)
+            self.assertLess(len(out.splitlines()), 70)
+            self.assertIn(f"{90 - ps.MAX_SUMMARY_SIGNALS} more signals", out)
+            self.assertIn(ps.CACHE, out)
 
     def test_internal_dependencies_only(self):
         d = Path(tempfile.mkdtemp())
@@ -440,6 +505,39 @@ class ProfileValidationTests(unittest.TestCase):
         for ev in ("../outside.txt", "/etc/passwd", "config/../../x"):
             self.has(variant(evidence=[ev]), "does not exist")
 
+    def test_excluded_files_cannot_be_cited_as_evidence(self):
+        for rel in (
+            ".github/harness/catalog/signatures.json",
+            ".github/cache/profile-scan.json",
+            "docs/exec-plans/active/x/00-brief.md",
+            ps.PROFILE,
+        ):
+            write(self.d, rel, "AUTOSAR_00051")
+            self.has(variant(evidence=[rel]), "excluded from discovery")
+
+    def test_vendored_evidence_requires_explicit_mode(self):
+        rel = "third_party/tool/config.json"
+        write(self.d, rel, "AUTOSAR_00051")
+        payload = variant(evidence=[rel])
+        self.has(payload, "excluded from discovery")
+        self.assertEqual(ps.validate_profile(self.d, payload, include_vendored=True), [])
+
+    def test_untracked_git_ignored_file_cannot_be_cited(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            subprocess.run(["git", "init"], cwd=d, check=True, capture_output=True)
+            write(d, ".gitignore", "evidence.json\n")
+            write(d, "evidence.json", "AUTOSAR_00051\n")
+            payload = variant(evidence=["evidence.json"])
+            payload["findings"] = payload["findings"][:1]
+            self.assertTrue(
+                any("excluded from discovery" in e for e in ps.validate_profile(d, payload))
+            )
+            subprocess.run(
+                ["git", "add", "-f", "evidence.json"], cwd=d, check=True, capture_output=True
+            )
+            self.assertEqual(ps.validate_profile(d, payload), [])
+
     def test_confirmed_needs_more_than_a_document(self):
         self.has(variant(evidence=["README.md:2"], version=None), "not documents alone")
         self.has(variant(evidence=[]), "not documents alone")
@@ -460,9 +558,12 @@ class ProfileValidationTests(unittest.TestCase):
     def test_a_version_must_appear_in_the_cited_evidence(self):
         self.has(variant(version="R20-11"), "does not appear in the cited evidence")
         self.assertEqual(self.errs(variant(version="AUTOSAR_00051")), [])
-        self.assertEqual(
-            self.errs(variant(version="autosar_00051")), []
-        )  # case-insensitive
+        # Verbatim means the original case and the actual cited line.
+        self.has(variant(version="autosar_00051"), "does not appear in the cited evidence")
+        self.has(
+            variant(evidence=["config/ecuc.arxml:1"]),
+            "does not appear in the cited evidence",
+        )
 
     def test_inferred_needs_a_basis(self):
         self.has(
@@ -548,6 +649,19 @@ class ProfileLifecycleTests(unittest.TestCase):
         self.assertFalse((self.d / ps.PROFILE).exists())
         self.assertEqual(self.cli("write-profile", stdin="not json")[0], 2)
 
+    def test_invalid_json_shapes_report_errors_instead_of_tracebacks(self):
+        for payload in ([], {"summary": "x", "findings": [42]}, variant(version=42)):
+            rc, out = self.cli("write-profile", stdin=json.dumps(payload))
+            self.assertEqual(rc, 2)
+            self.assertIn("nothing written", out)
+            self.assertNotIn("Traceback", out)
+
+    def test_invalid_scan_cache_is_recreated(self):
+        write(self.d, ps.CACHE, "{ interrupted")
+        rc, out = self.cli("write-profile", stdin=json.dumps(GOOD))
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.cli("check")[0], 0)
+
     def test_confirm_without_a_profile_fails(self):
         rc, out = self.cli("confirm")
         self.assertEqual(rc, 2)
@@ -565,6 +679,62 @@ class ProfileLifecycleTests(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("STALE", out)
         self.assertIn("docker", out)
+
+    def test_cited_file_disappears_even_if_coarse_hash_does_not_change(self):
+        write(self.d, "src/a.py", "import django\n")
+        write(self.d, "src/b.py", "import django\n")
+        payload = variant(evidence=["src/a.py"], version=None)
+        self.cli("scan")
+        self.assertEqual(self.cli("write-profile", stdin=json.dumps(payload))[0], 0)
+        self.assertEqual(self.cli("check")[0], 0)
+        initial = ps.scan(self.d)["hash"]
+        (self.d / "src/a.py").unlink()
+        self.assertEqual(ps.scan(self.d)["hash"], initial)
+        state, reasons = ps.check(self.d)
+        self.assertEqual(state, "STALE")
+        self.assertTrue(any("src/a.py" in r for r in reasons))
+        self.assertEqual(self.cli("confirm")[0], 2)
+        self.assertIn("status: draft", self.profile())
+
+    def test_changed_evidence_is_stale_but_an_uncited_edit_is_not(self):
+        self.cli("scan")
+        self.cli("write-profile", stdin=json.dumps(GOOD))
+        write(self.d, "src/Std_Types.h", "// ordinary uncited edit\n")
+        self.assertEqual(self.cli("check")[0], 0)
+        initial = ps.scan(self.d)["hash"]
+        path = self.d / "README.md"
+        path.write_text(path.read_text().replace("Developed according to", "Claims"))
+        self.assertEqual(ps.scan(self.d)["hash"], initial)
+        self.assertIn("cited evidence changed", self.cli("check")[1])
+
+    def test_vendored_scan_mode_round_trips(self):
+        rel = "third_party/tool/config.json"
+        write(self.d, rel, '{"django": true}\n')
+        p = variant(evidence=[rel], version=None)
+        self.cli("scan", "--include-vendored")
+        self.assertEqual(self.cli("write-profile", stdin=json.dumps(p))[0], 0)
+        self.assertIn("include_vendored: true", self.profile())
+        self.assertEqual(self.cli("check")[0], 0)
+        self.assertEqual(self.cli("confirm")[0], 0)
+        self.assertEqual(self.cli("check")[0], 0)
+
+    def test_oversize_draft_does_not_overwrite_prior_profile(self):
+        self.cli("scan")
+        self.cli("write-profile", stdin=json.dumps(GOOD))
+        before = self.profile()
+        p = json.loads(json.dumps(GOOD))
+        p["findings"] = [
+            {
+                "name": f"finding {i}",
+                "category": "other",
+                "status": "claimed",
+                "evidence": ["README.md:2"] * 6,
+                "implications": ["check"] * 4,
+            }
+            for i in range(25)
+        ]
+        self.assertEqual(self.cli("write-profile", stdin=json.dumps(p))[0], 2)
+        self.assertEqual(self.profile(), before)
 
     def test_catalog_validation_command_and_local_extension_errors(self):
         self.assertEqual(self.cli("validate-catalog")[0], 0)
